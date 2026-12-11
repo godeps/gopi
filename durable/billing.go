@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"math"
 	"strings"
 )
 
@@ -79,4 +80,69 @@ func (s *Store) BillingReceipts(ctx context.Context, id string) ([]BillingReceip
 		out = append(out, r)
 	}
 	return out, rows.Err()
+}
+
+// ChargeAudit reports observed model attempts and externally recorded
+// charges for one run. MissingReceipts and UnknownModelSteps are independent:
+// a charged but unknown model result is not a successful checkpoint.
+type ChargeAudit struct {
+	ModelSteps        int
+	UnknownModelSteps []int
+	MissingReceipts   []int
+	ReceiptCount      int
+	RecordedMicroUSD  int64
+}
+
+// AuditCharges reads one transactionally consistent ledger snapshot.
+// It cannot establish invoice completeness: providers may deliver additional
+// receipts later. The caller must independently verify invoice scope.
+func (s *Store) AuditCharges(ctx context.Context, runID string) (ChargeAudit, error) {
+	var out ChargeAudit
+	if strings.TrimSpace(runID) == "" {
+		return out, ErrChanged
+	}
+	err := s.taskTx(ctx, func(tx *sql.Tx) error {
+		// Use one joined statement for the receipt snapshot even on PostgreSQL READ COMMITTED.
+		var binding string
+		if e := tx.QueryRowContext(ctx, s.q("SELECT binding FROM gopi_runs WHERE id=?"), runID).Scan(&binding); e != nil {
+			return e
+		}
+		rows, e := tx.QueryContext(ctx, s.q("SELECT m.step,m.state,r.receipt_id,r.micro_usd FROM gopi_model_steps m LEFT JOIN gopi_billing_receipts r ON r.run_id=m.run_id AND r.step=m.step WHERE m.run_id=? ORDER BY m.step,r.provider,r.account,r.receipt_id"), runID)
+		if e != nil {
+			return e
+		}
+		defer rows.Close()
+		last := -1
+		for rows.Next() {
+			var step int
+			var state string
+			var id sql.NullString
+			var charge sql.NullInt64
+			if e = rows.Scan(&step, &state, &id, &charge); e != nil {
+				return e
+			}
+			if step != last {
+				out.ModelSteps++
+				last = step
+				if state != "done" {
+					out.UnknownModelSteps = append(out.UnknownModelSteps, step)
+				}
+				if !id.Valid {
+					out.MissingReceipts = append(out.MissingReceipts, step)
+				}
+			}
+			if id.Valid {
+				if !charge.Valid || charge.Int64 < 0 || charge.Int64 > math.MaxInt64-out.RecordedMicroUSD {
+					return ErrChanged
+				}
+				out.ReceiptCount++
+				out.RecordedMicroUSD += charge.Int64
+			}
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		return ChargeAudit{}, err
+	}
+	return out, nil
 }
