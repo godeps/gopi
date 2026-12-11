@@ -118,60 +118,67 @@ func (s *Store) addTaskEvent(ctx context.Context, tx *sql.Tx, id, kind string, s
 // a task ID with different immutable input is rejected.
 func (s *Store) SubmitTask(ctx context.Context, spec TaskSpec) (Task, error) {
 	var out Task
-	if strings.TrimSpace(spec.ID) == "" || spec.Binding == "" || spec.Version == "" || spec.ParentID == spec.ID || !json.Valid(spec.Request) {
+	if strings.TrimSpace(spec.ID) == "" || spec.Binding == "" || spec.Version == "" || spec.ParentID == spec.ID || strings.HasPrefix(spec.ID, "conversation:") || strings.HasPrefix(spec.ID, "child:") || !json.Valid(spec.Request) {
 		return out, ErrChanged
 	}
-	err := s.taskTx(ctx, func(tx *sql.Tx) error {
-		now, e := s.now(ctx, tx)
-		if e != nil {
-			return e
-		}
-		res, e := tx.ExecContext(ctx, s.q("INSERT INTO gopi_tasks(id,parent_id,binding,version,request,state,created,updated) VALUES(?,?,?,?,?,'queued',?,?) ON CONFLICT(id) DO NOTHING"), spec.ID, spec.ParentID, spec.Binding, spec.Version, string(spec.Request), now, now)
-		if e != nil {
-			return e
-		}
-		n, e := res.RowsAffected()
-		if e != nil {
-			return e
-		}
-		out, e = scanTask(tx.QueryRowContext(ctx, s.q("SELECT "+taskFields+" FROM gopi_tasks WHERE id=?"), spec.ID))
-		if e != nil {
-			return e
-		}
-		if out.ParentID != spec.ParentID || out.Binding != spec.Binding || out.Version != spec.Version || string(out.Request) != string(spec.Request) {
-			return ErrChanged
-		}
-		if n == 0 {
-			return nil
-		}
-		if spec.ParentID != "" {
-			var parent TaskState
-			if _, e = tx.ExecContext(ctx, s.q("UPDATE gopi_tasks SET epoch=epoch WHERE id=?"), spec.ParentID); e != nil {
-				return e
-			}
-			if e = tx.QueryRowContext(ctx, s.q("SELECT state FROM gopi_tasks WHERE id=?"), spec.ParentID).Scan(&parent); e != nil {
-				return e
-			}
-			if parent.Terminal() {
-				return ErrTaskState
-			}
-		}
-		res, e = tx.ExecContext(ctx, s.q("INSERT INTO gopi_runs(id,binding,parent_id) VALUES(?,?,?) ON CONFLICT(id) DO NOTHING"), spec.ID, spec.Binding, spec.ParentID)
-		if e != nil {
-			return e
-		}
-		n, e = res.RowsAffected()
-		if e != nil {
-			return e
-		}
-		if n != 1 {
-			return ErrChanged
-		}
-		_, e = s.addTaskEvent(ctx, tx, spec.ID, "submitted", Queued, now)
-		return e
-	})
-	return out, err
+	err := s.taskTx(ctx, func(tx *sql.Tx) error { return s.submitTask(ctx, tx, spec, &out) })
+	if err != nil {
+		return Task{}, err
+	}
+	return out, nil
 }
+
+func (s *Store) submitTask(ctx context.Context, tx *sql.Tx, spec TaskSpec, out *Task) error {
+
+	now, e := s.now(ctx, tx)
+	if e != nil {
+		return e
+	}
+	res, e := tx.ExecContext(ctx, s.q("INSERT INTO gopi_tasks(id,parent_id,binding,version,request,state,created,updated) VALUES(?,?,?,?,?,'queued',?,?) ON CONFLICT(id) DO NOTHING"), spec.ID, spec.ParentID, spec.Binding, spec.Version, string(spec.Request), now, now)
+	if e != nil {
+		return e
+	}
+	n, e := res.RowsAffected()
+	if e != nil {
+		return e
+	}
+	*out, e = scanTask(tx.QueryRowContext(ctx, s.q("SELECT "+taskFields+" FROM gopi_tasks WHERE id=?"), spec.ID))
+	if e != nil {
+		return e
+	}
+	if out.ParentID != spec.ParentID || out.Binding != spec.Binding || out.Version != spec.Version || string(out.Request) != string(spec.Request) {
+		return ErrChanged
+	}
+	if n == 0 {
+		return nil
+	}
+	if spec.ParentID != "" {
+		var parent TaskState
+		if _, e = tx.ExecContext(ctx, s.q("UPDATE gopi_tasks SET epoch=epoch WHERE id=?"), spec.ParentID); e != nil {
+			return e
+		}
+		if e = tx.QueryRowContext(ctx, s.q("SELECT state FROM gopi_tasks WHERE id=?"), spec.ParentID).Scan(&parent); e != nil {
+			return e
+		}
+		if parent.Terminal() {
+			return ErrTaskState
+		}
+	}
+	res, e = tx.ExecContext(ctx, s.q("INSERT INTO gopi_runs(id,binding,parent_id) VALUES(?,?,?) ON CONFLICT(id) DO NOTHING"), spec.ID, spec.Binding, spec.ParentID)
+	if e != nil {
+		return e
+	}
+	n, e = res.RowsAffected()
+	if e != nil {
+		return e
+	}
+	if n != 1 {
+		return ErrChanged
+	}
+	_, e = s.addTaskEvent(ctx, tx, spec.ID, "submitted", Queued, now)
+	return e
+}
+
 func (s *Store) GetTask(ctx context.Context, id string) (Task, error) {
 	return scanTask(s.db.QueryRowContext(ctx, s.q("SELECT "+taskFields+" FROM gopi_tasks WHERE id=?"), id))
 }
@@ -325,6 +332,9 @@ func (s *Store) FinishTask(ctx context.Context, l Lease, state TaskState, result
 			return e
 		}
 		if state.Terminal() {
+			if e = s.finishConversationTurn(ctx, tx, l.TaskID, state, result); e != nil {
+				return e
+			}
 			return s.wakeParent(ctx, tx, l.TaskID, now)
 		}
 		return nil
@@ -517,6 +527,9 @@ func (s *Store) CancelTask(ctx context.Context, id string) error {
 			return e
 		}
 		if _, e = s.addTaskEvent(ctx, tx, id, "cancelled", Cancelled, now); e != nil {
+			return e
+		}
+		if e = s.finishConversationTurn(ctx, tx, id, Cancelled, nil); e != nil {
 			return e
 		}
 		return s.wakeParent(ctx, tx, id, now)
