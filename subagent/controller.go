@@ -59,3 +59,7 @@ func (c *Controller) List(ctx context.Context, parentID string) ([]durable.Task,
 func (c *Controller) Wait(ctx context.Context, parent durable.Lease, childID string) (durable.Task, bool, error) {
 	return c.store.WaitChild(ctx, parent, childID)
 }
+
+// Tools describes the explicitly opt-in model-facing delegation controls.
+// Install durable.Options.Delegation on a fenced task before exposing them.
+func Tools() []gopi.Tool { return durable.DelegationTools() }

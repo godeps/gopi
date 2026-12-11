@@ -35,7 +35,6 @@ clean:
 
 test:
 	$(GO) test ./...
-	$(GO) test -C ext/go ./...
 
 # Regenerate ext/go/pxb/msg_gen.go from ext/go/pxb/schema.go.
 generate:
@@ -56,16 +55,13 @@ test-rust:
 # Apply gofumpt / goimports / golines via .golangci.yml formatters.
 fmt:
 	golangci-lint fmt ./...
-	cd ext/go && golangci-lint fmt ./...
 
 # Fail if formatting would change files (used by CI).
 fmt-check:
 	golangci-lint fmt --diff ./...
-	cd ext/go && golangci-lint fmt --diff ./...
 
 lint:
 	golangci-lint run ./...
-	cd ext/go && golangci-lint run ./...
 
 # Markdown structure lint (Docker). Needs a local Docker daemon.
 lint-markdown:
@@ -86,7 +82,7 @@ help:
 	@echo "  make install  - build & install to \$$GOBIN ($(GOBIN))"
 	@echo "  make run      - build & run"
 	@echo "  make clean    - remove binary & cache"
-	@echo "  make test     - run all tests (root + nested ext module)"
+	@echo "  make test     - run all tests (root including extension SDK)"
 	@echo "  make fmt      - format Go sources (gofumpt/goimports/golines)"
 	@echo "  make fmt-check - check formatting without writing (CI)"
 	@echo "  make lint     - run golangci-lint"

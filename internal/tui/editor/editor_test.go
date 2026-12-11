@@ -27,7 +27,7 @@ import (
 	"github.com/godeps/gopi/internal/tui/submit"
 	"github.com/godeps/gopi/internal/util/filesearch"
 
-	ext "github.com/pulseaiclub/phi/ext/go"
+	ext "github.com/godeps/gopi/ext/go"
 	"github.com/godeps/gopi/internal/components/chrome"
 	domain "github.com/godeps/gopi/internal/core"
 	"github.com/godeps/gopi/internal/extension/core"

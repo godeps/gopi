@@ -11,7 +11,7 @@ import (
 
 	"github.com/pulseaiclub/xui"
 
-	ext "github.com/pulseaiclub/phi/ext/go"
+	ext "github.com/godeps/gopi/ext/go"
 	"github.com/godeps/gopi/internal/components"
 	"github.com/godeps/gopi/internal/components/app"
 	"github.com/godeps/gopi/internal/components/chat"

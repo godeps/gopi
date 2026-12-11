@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"sync"
 
-	ext "github.com/pulseaiclub/phi/ext/go"
+	ext "github.com/godeps/gopi/ext/go"
 	"github.com/godeps/gopi/internal/debuglog"
 	"github.com/godeps/gopi/internal/extension/loader"
 	"github.com/godeps/gopi/internal/extension/transport"

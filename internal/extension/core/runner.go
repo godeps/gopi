@@ -13,8 +13,8 @@ import (
 	"github.com/godeps/gopi/internal/extension/loader"
 	"github.com/godeps/gopi/internal/extension/transport"
 
-	ext "github.com/pulseaiclub/phi/ext/go"
-	"github.com/pulseaiclub/phi/ext/go/pxb"
+	ext "github.com/godeps/gopi/ext/go"
+	"github.com/godeps/gopi/ext/go/pxb"
 	"github.com/godeps/gopi/internal/debuglog"
 	"github.com/godeps/gopi/internal/tools/tooldef"
 	"github.com/godeps/gopi/internal/util"

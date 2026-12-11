@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	ext "github.com/pulseaiclub/phi/ext/go"
+	ext "github.com/godeps/gopi/ext/go"
 	"github.com/godeps/gopi/internal/agent"
 	domain "github.com/godeps/gopi/internal/core"
 	"github.com/godeps/gopi/internal/extension"

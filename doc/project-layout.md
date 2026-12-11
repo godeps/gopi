@@ -3,7 +3,7 @@
 | Path                     | Purpose                                        |
 | ------------------------ | ---------------------------------------------- |
 | `cmd/`                   | Entry points (`main.go` via `phi`: `phi run`, `phi update`, `phi sessions`, …) |
-| `ext/`                   | Public extension API, PXB protocol (`ext/go/pxb`), and author SDKs (`ext/go`, `ext/rust`, `ext/ts`) — nested Go module `github.com/pulseaiclub/phi/ext/go` |
+| `ext/`                   | Public extension API, PXB protocol (`ext/go/pxb`), and author SDKs (`ext/go`, `ext/rust`, `ext/ts`) — nested Go module `github.com/godeps/gopi/ext/go` |
 | `internal/util/update/`  | Self-update check + GitHub Releases install    |
 | `internal/agent/`        | Agent engine and executor                      |
 | `internal/agent/prompt/` | System prompt templates + Skills/MCP catalogs  |

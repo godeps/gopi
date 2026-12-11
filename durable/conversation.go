@@ -28,7 +28,7 @@ type ConversationSpec struct {
 type Conversation struct {
 	ID, Binding, Version, ActiveTask string
 	Paused                           bool
-	NextSequence                     int64
+	NextSequence, Revision           int64
 	Context                          gopi.Request
 }
 type ConversationTurn struct {
@@ -44,7 +44,7 @@ func scanConversation(r rowScanner) (Conversation, error) {
 	var c Conversation
 	var raw string
 	var paused int
-	err := r.Scan(&c.ID, &c.Binding, &c.Version, &c.ActiveTask, &paused, &c.NextSequence, &raw)
+	err := r.Scan(&c.ID, &c.Binding, &c.Version, &c.ActiveTask, &paused, &c.NextSequence, &raw, &c.Revision)
 	if err != nil {
 		return c, err
 	}
@@ -53,7 +53,7 @@ func scanConversation(r rowScanner) (Conversation, error) {
 	return c, err
 }
 
-const conversationFields = "id,binding,version,active_task,paused,next_seq,context_request"
+const conversationFields = "id,binding,version,active_task,paused,next_seq,context_request,COALESCE((SELECT MAX(revision) FROM gopi_context_changes WHERE conversation_id=gopi_conversations.id),0)"
 
 func (s *Store) CreateConversation(ctx context.Context, spec ConversationSpec) (Conversation, error) {
 	if strings.TrimSpace(spec.ID) == "" || spec.Binding == "" || spec.Version == "" {
@@ -70,7 +70,7 @@ func (s *Store) CreateConversation(ctx context.Context, spec ConversationSpec) (
 			return e
 		}
 		var binding, version, initial string
-		e = tx.QueryRowContext(ctx, s.q("SELECT binding,version,initial_request FROM gopi_conversations WHERE id=?"), spec.ID).Scan(&binding, &version, &initial)
+		e = tx.QueryRowContext(ctx, s.q("SELECT COALESCE((SELECT old_binding FROM gopi_context_changes WHERE conversation_id=gopi_conversations.id ORDER BY revision LIMIT 1),binding),COALESCE((SELECT old_version FROM gopi_context_changes WHERE conversation_id=gopi_conversations.id ORDER BY revision LIMIT 1),version),initial_request FROM gopi_conversations WHERE id=?"), spec.ID).Scan(&binding, &version, &initial)
 		if e != nil {
 			return e
 		}

@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/ext/go/pxb"
+	"github.com/godeps/gopi/ext/go/pxb"
 	"github.com/godeps/gopi/internal/extension"
 	"github.com/godeps/gopi/internal/extension/core"
 )
@@ -21,8 +21,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/pulseaiclub/phi/ext/go"
-	"github.com/pulseaiclub/phi/ext/go/phi"
+	"github.com/godeps/gopi/ext/go"
+	"github.com/godeps/gopi/ext/go/phi"
 )
 
 func main() {
@@ -187,8 +187,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/pulseaiclub/phi/ext/go"
-	"github.com/pulseaiclub/phi/ext/go/phi"
+	"github.com/godeps/gopi/ext/go"
+	"github.com/godeps/gopi/ext/go/phi"
 )
 
 func main() {
@@ -220,7 +220,7 @@ func TestExtensionModelUnknownConnFailsHandshake(t *testing.T) {
 import (
 	"os"
 
-	"github.com/pulseaiclub/phi/ext/go/pxb"
+	"github.com/godeps/gopi/ext/go/pxb"
 )
 
 func main() {

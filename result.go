@@ -1,5 +1,13 @@
 package gopi
 
+import (
+	"errors"
+	"time"
+)
+
+// ErrSuspended means a checkpoint owner has durably yielded its task.
+var ErrSuspended = errors.New("gopi: task suspended")
+
 // UsageSummary counts checkpointed model messages, including replay. These
 // are logical transcript totals, not a billing ledger. Zero usage can mean
 // the provider did not report it; ReportedSteps records the coverage.
@@ -42,6 +50,7 @@ const (
 	SteeringObserved EventKind = "steering_observed"
 	RunCompleted     EventKind = "run_completed"
 	RunFailed        EventKind = "run_failed"
+	RunSuspended     EventKind = "run_suspended"
 )
 
 // Event is a synchronous observation of the loop, not a durable outbox.
@@ -56,6 +65,8 @@ type Event struct {
 	Attempted bool
 	Failed    bool
 	Usage     UsageSummary
+	Duration  time.Duration
+	StepUsage Usage
 }
 
 func (r *Runner) emit(e Event) {
