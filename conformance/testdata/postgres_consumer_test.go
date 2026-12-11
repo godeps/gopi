@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"os/exec"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -479,5 +480,69 @@ func TestPostgresProcessCrashAfterExternalEffect(t *testing.T) {
 		if v.Sequence != int64(i+1) {
 			t.Fatal("event gap")
 		}
+	}
+}
+
+// Simultaneous first-start migration from independent pools, then imported
+// conversation idempotency and receipt audit on the shared database.
+func TestPostgresConcurrentInitAndImport(t *testing.T) {
+	dsn := os.Getenv("GOPI_POSTGRES_TEST_URL")
+	if dsn == "" {
+		t.Fatal("disposable DSN required")
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	a, e := sql.Open("pgx", dsn)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer a.Close()
+	b, e := sql.Open("pgx", dsn)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer b.Close()
+	// Use an isolated schema so this is actually a first-start test.
+	for _, db := range []*sql.DB{a, b} {
+		db.SetMaxOpenConns(1)
+	}
+	if _, e = a.ExecContext(ctx, "CREATE SCHEMA gopi_init_test"); e != nil {
+		t.Fatal(e)
+	}
+	defer a.ExecContext(context.Background(), "DROP SCHEMA gopi_init_test CASCADE")
+	for _, db := range []*sql.DB{a, b} {
+		if _, e = db.ExecContext(ctx, "SET search_path TO gopi_init_test"); e != nil {
+			t.Fatal(e)
+		}
+	}
+	type result struct {
+		s *durable.Store
+		e error
+	}
+	results := make(chan result, 2)
+	for _, db := range []*sql.DB{a, b} {
+		go func() { s, e := durable.New(ctx, db, "postgres"); results <- result{s, e} }()
+	}
+	r1, r2 := <-results, <-results
+	if r1.e != nil || r2.e != nil {
+		t.Fatalf("concurrent init %v %v", r1.e, r2.e)
+	}
+	history := []gopi.Message{{Role: gopi.RoleUser, Content: "old"}, {Role: gopi.RoleAssistant, Content: "answer"}}
+	spec := durable.ImportedConversation{Spec: durable.ConversationSpec{ID: "migrated", Binding: "b", Version: "v1", Initial: gopi.Request{History: history}}, SourceID: "legacy", LeafID: "leaf", SourceDigest: strings.Repeat("a", 64), ContextHistory: history}
+	c, e := r1.s.ImportConversation(ctx, spec)
+	if e != nil {
+		t.Fatal(e)
+	}
+	d, e := r2.s.ImportConversation(ctx, spec)
+	if e != nil || d.ID != c.ID {
+		t.Fatalf("repeat import: %v", e)
+	}
+	original, e := r2.s.ConversationHistory(ctx, c.ID)
+	if e != nil || len(original) != 2 {
+		t.Fatalf("history %v %v", len(original), e)
+	}
+	spec.SourceDigest = strings.Repeat("b", 64)
+	if _, e = r1.s.ImportConversation(ctx, spec); !errors.Is(e, durable.ErrChanged) {
+		t.Fatalf("changed import accepted %v", e)
 	}
 }

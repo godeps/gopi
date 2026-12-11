@@ -32,4 +32,11 @@ func TestBillingReceiptDeduplicatesUnknownCharge(t *testing.T) {
 	usage, e := s.ModelUsage(ctx, "run")
 	require.NoError(t, e)
 	require.Empty(t, usage)
+	audit, e := s.AuditCharges(ctx, "run")
+	require.NoError(t, e)
+	require.Equal(t, 1, audit.ModelSteps)
+	require.Equal(t, []int{0}, audit.UnknownModelSteps)
+	require.Empty(t, audit.MissingReceipts)
+	require.EqualValues(t, 125, audit.RecordedMicroUSD)
+	require.Equal(t, 1, audit.ReceiptCount)
 }
