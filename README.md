@@ -421,6 +421,12 @@ packages passed, CGO-disabled build and offline SDK example passed. Actual
 TS Pi v1.9.1 (commit 85d8aa1104042064da11f68c1f77cbd931dbb769) matched six
 normalized scenarios, including SQLite FIFO close/reopen. The optional
 QuickJS test executed two tools and replayed without duplicate dispatch.
+All four manually dispatched [CI jobs](https://github.com/godeps/gopi/actions/runs/48728267165)
+passed, including native macOS and Windows public SDK tests/builds and the
+pinned upstream/QuickJS comparison. Candidate SQLite 1,000-turn continuity
+passed (2,000 messages, 76.48 s test duration). The Hobby e65dfb3 runtime,
+conformance and targeted Host tests plus candidate binary build passed
+against the candidate source via a test-only module replacement.
 See [candidate evidence](docs/sdk-v1-rc1-acceptance.md) for exact scope.
 
 v0.4.0 acceptance: 104 test-bearing packages passed, 16 package Race checks
@@ -436,8 +442,8 @@ A 1,000-turn synthetic SQLite conversation completed with 2,000 committed
 messages (74.85 s in this run). See [v0.3 acceptance notes](docs/sdk-v030-acceptance.md).
 The v0.2.0 baseline is documented in [prior acceptance notes](docs/sdk-v020-acceptance.md).
 Synthetic model fixtures verify runtime semantics, not LLM quality. The full
-upstream suite, real-model recall quality, native platform runs and controlled
-Hobby deployment are separate release gates.
+upstream suite, real-model recall quality, broader distributed fault acceptance
+and controlled Hobby deployment remain separate release gates.
 
 The [PostgreSQL external consumer fixture](conformance/testdata/postgres_consumer_test.go)
 requires a disposable database and pgx/v5; do not point it at application data.
