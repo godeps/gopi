@@ -415,8 +415,11 @@ TypeScript Pi reference, crash injection, long conversations, cross-platform
 runtime verification, and application integration. Do not label a milestone
 complete without evidence.
 
-Hobby is a separate application and remains on its independently validated
-SDK version until an explicit compatibility, deployment and live-chat gate.
+Hobby is a separate application. The released rc.2 module is integrated in
+Hobby main (PR #182, 7f06552175e7), deployed on the existing service and
+verified with a real-model native WKProto smoke: 12/12 technical and content
+assertions, 4/4 cases, 2/2 reconnects, 1/1 relogin. Existing data and runtime
+checkpoints were retained. See the rc.2 acceptance record.
 
 ## Release candidate hardening
 
@@ -466,7 +469,8 @@ A 1,000-turn synthetic SQLite conversation completed with 2,000 committed
 messages (74.85 s in this run). See [v0.3 acceptance notes](docs/sdk-v030-acceptance.md).
 The v0.2.0 baseline is documented in [prior acceptance notes](docs/sdk-v020-acceptance.md).
 Synthetic model fixtures verify runtime semantics, not LLM quality. The full upstream suite, broader live-model recall quality, verified provider
-invoices, legacy SQL migration and controlled Hobby deployment remain gates.
+invoices and legacy SQL migration remain gates. The controlled Hobby rc.2
+deployment and scoped live smoke passed.
 
 The [PostgreSQL external consumer fixture](conformance/testdata/postgres_consumer_test.go)
 requires a disposable database and pgx/v5; do not point it at application data.
