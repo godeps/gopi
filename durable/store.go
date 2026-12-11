@@ -44,9 +44,10 @@ type Options struct {
 	ReconcileModel ModelReconciler
 }
 type Run struct {
-	s    *Store
-	id   string
-	opts Options
+	s     *Store
+	id    string
+	opts  Options
+	lease *Lease
 }
 
 const schema = `
@@ -62,7 +63,7 @@ func New(ctx context.Context, db *sql.DB, dialect string) (*Store, error) {
 		return nil, errors.New("gopi: SQL database and sqlite/postgres dialect required")
 	}
 	s := &Store{db: db, postgres: dialect == "postgres"}
-	for _, stmt := range strings.Split(schema, ";") {
+	for _, stmt := range strings.Split(schema+taskSchema, ";") {
 		if strings.TrimSpace(stmt) != "" {
 			if _, err := db.ExecContext(ctx, stmt); err != nil {
 				return nil, err
@@ -107,6 +108,13 @@ func (s *Store) Open(ctx context.Context, id string, o Options) (*Run, error) {
 	if b != o.Binding || p != o.ParentID {
 		return nil, ErrChanged
 	}
+	var taskCount int
+	if err := s.db.QueryRowContext(ctx, s.q("SELECT count(*) FROM gopi_tasks WHERE id=?"), id).Scan(&taskCount); err != nil {
+		return nil, err
+	}
+	if taskCount != 0 {
+		return nil, ErrTaskLeaseRequired
+	}
 	return &Run{s: s, id: id, opts: o}, nil
 }
 func (r *Run) transaction(ctx context.Context, f func(*sql.Tx) error) error {
@@ -115,6 +123,11 @@ func (r *Run) transaction(ctx context.Context, f func(*sql.Tx) error) error {
 		return err
 	}
 	defer tx.Rollback()
+	if r.lease != nil {
+		if err = r.s.fence(ctx, tx, *r.lease); err != nil {
+			return err
+		}
+	}
 	// Serialize run-local state changes, including steering assignment. On
 	// SQLite this obtains the write lock; on PostgreSQL it locks the run row.
 	result, err := tx.ExecContext(ctx, r.s.q("UPDATE gopi_runs SET binding=binding WHERE id=? AND binding=?"), r.id, r.opts.Binding)
@@ -123,6 +136,15 @@ func (r *Run) transaction(ctx context.Context, f func(*sql.Tx) error) error {
 	}
 	if n, e := result.RowsAffected(); e != nil || n != 1 {
 		return ErrChanged
+	}
+	if r.lease == nil {
+		var n int
+		if err = tx.QueryRowContext(ctx, r.s.q("SELECT count(*) FROM gopi_tasks WHERE id=?"), r.id).Scan(&n); err != nil {
+			return err
+		}
+		if n != 0 {
+			return ErrTaskLeaseRequired
+		}
 	}
 	if err = f(tx); err != nil {
 		return err
