@@ -73,6 +73,8 @@ type Request = ai.Request
 type Config struct {
 	Model      ModelConfig
 	HTTPClient *http.Client
+	// Source is optional and explicitly replaces HTTP provider dispatch.
+	Source ai.Source
 	// Stream is honored for OpenAI Chat Completions; other providers stream.
 	Stream   bool
 	MaxSteps int
@@ -99,7 +101,13 @@ func New(cfg Config) (*Runner, error) {
 	if cfg.Timeout <= 0 {
 		cfg.Timeout = 3 * time.Minute
 	}
-	c, err := ai.New(ai.Config{Model: cfg.Model, HTTPClient: cfg.HTTPClient})
+	var c *ai.Client
+	var err error
+	if cfg.Source != nil {
+		c, err = ai.NewSource(cfg.Source)
+	} else {
+		c, err = ai.New(ai.Config{Model: cfg.Model, HTTPClient: cfg.HTTPClient})
+	}
 	if err != nil {
 		return nil, err
 	}

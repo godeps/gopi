@@ -146,14 +146,21 @@ func (w *Worker) runClaimed(ctx context.Context, t durable.Task, lease durable.L
 		if e != nil {
 			return out, e
 		}
-		if e = s.FinishTask(ctx, lease, durable.Succeeded, result); e != nil {
+		if e = s.FinishTask(ctx, lease, durable.Succeeded, result); e == nil {
+			out.State = durable.Succeeded
+			return out, nil
+		} else if errors.Is(e, durable.ErrCancellationRequested) {
+			err = e
+		} else {
 			return out, e
 		}
-		out.State = durable.Succeeded
-		return out, nil
 	}
 	state := durable.Failed
 	code := json.RawMessage(`{"code":"agent_failed"}`)
+	if errors.Is(err, durable.ErrCancellationRequested) {
+		state = durable.Cancelled
+		code = json.RawMessage(`{"code":"cancel_requested"}`)
+	}
 	if errors.Is(err, durable.ErrUnknown) {
 		state = durable.Blocked
 		code = json.RawMessage(`{"code":"reconciliation_required"}`)

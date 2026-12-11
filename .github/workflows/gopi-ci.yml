@@ -13,7 +13,7 @@ jobs:
         with:
           go-version-file: go.mod
       - run: go test -count=1 -timeout=5m ./...
-      - run: go test -race ./ ./ai ./agent ./durable ./task ./session ./conversation ./subagent ./tools ./skills ./mcp ./extension ./codemode ./telemetry ./scheduler/temporal ./cmd/gopi
+      - run: go test -race ./ ./ai ./agent ./durable ./task ./session ./conversation ./subagent ./tools ./tools/workspace ./skills ./mcp ./extension ./codemode ./telemetry ./scheduler/temporal ./cmd/gopi ./conformance
       - run: CGO_ENABLED=0 go build ./ ./examples/sdk ./cmd/gopi
       - run: go run ./examples/sdk
   public-sdk-platforms:
@@ -28,5 +28,24 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - run: go test -count=1 -timeout=5m ./ ./ai ./agent ./durable ./task ./session ./conversation ./subagent ./tools ./skills ./mcp ./extension ./codemode ./telemetry ./scheduler/temporal ./cmd/gopi
+      - run: go test -count=1 -timeout=5m ./ ./ai ./agent ./durable ./task ./session ./conversation ./subagent ./tools ./tools/workspace ./skills ./mcp ./extension ./codemode ./telemetry ./scheduler/temporal ./cmd/gopi ./conformance
       - run: go build ./ ./examples/sdk ./cmd/gopi
+  upstream-parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - name: Compare pinned upstream and run QuickJS adapter
+        shell: bash
+        run: |
+          (cd conformance/pi && npm ci --ignore-scripts --no-audit --no-fund)
+          node conformance/pi/run.mjs > "$RUNNER_TEMP/pi-core.json"
+          node conformance/pi/durable.mjs > "$RUNNER_TEMP/pi-durable.json"
+          GOPI_PI_UPSTREAM_TRACE="$RUNNER_TEMP/pi-core.json" GOPI_PI_DURABLE_TRACE="$RUNNER_TEMP/pi-durable.json" go test -count=1 -v ./conformance
+          GOPI_QUICKJS_ADAPTER="$GITHUB_WORKSPACE/conformance/pi/sandbox/quickjs.mjs" go test -count=1 -run '^TestLiveQuickJSReplay$' -timeout=90s -v ./codemode

@@ -1,0 +1,7 @@
+[
+  {"id":"answer","mode":"serial","rounds":[[]],"final":"done"},
+  {"id":"one-tool","mode":"serial","rounds":[["one"],[]],"final":"done"},
+  {"id":"serial-batch","mode":"serial","rounds":[["first","second","third"],[]],"final":"done"},
+  {"id":"parallel-batch","mode":"parallel","rounds":[["first","second","third"],[]],"final":"done"},
+  {"id":"multiple-rounds","mode":"serial","rounds":[["one"],["two","three"],[]],"final":"done"}
+]

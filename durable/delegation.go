@@ -106,6 +106,9 @@ func (r *Run) delegation(ctx context.Context, step, index int, in gopi.ToolInten
 		if state != "pending" {
 			return ErrUnknown
 		}
+		if e := r.checkCancellation(ctx, tx); e != nil {
+			return e
+		}
 		var pending int
 		if e := tx.QueryRowContext(ctx, r.s.q("SELECT count(*) FROM gopi_tools WHERE run_id=? AND (step<? OR (step=? AND position<?)) AND state<>'done'"), r.id, step, step, index).Scan(&pending); e != nil {
 			return e

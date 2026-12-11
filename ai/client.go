@@ -77,9 +77,24 @@ type Config struct {
 	Model      ModelConfig
 	HTTPClient *http.Client
 }
+
+// Source is an explicitly installed model implementation. Its stream must
+// perform one attempt and end with an assistant Done event.
+type Source interface {
+	Stream(context.Context, Request) iter.Seq2[StreamEvent, error]
+}
 type Client struct {
-	model ModelConfig
-	http  *http.Client
+	model  ModelConfig
+	http   *http.Client
+	source Source
+}
+
+// NewSource installs a caller-owned implementation without endpoint discovery.
+func NewSource(source Source) (*Client, error) {
+	if source == nil {
+		return nil, errors.New("explicit model source required")
+	}
+	return &Client{source: source}, nil
 }
 
 // New copies JSON-valued model parameters and the caller's client. The
@@ -143,8 +158,18 @@ func (c *Client) Stream(ctx context.Context, req Request) iter.Seq2[StreamEvent,
 			yield(StreamEvent{}, err)
 			return
 		}
-		transport := client.NewClientWithHTTPClient(c.model, client.Hooks{}, tools, req.System, c.http)
-		for ev, err := range transport.Stream(llm.SingleAttempt(ctx), req.History) {
+		var stream iter.Seq2[StreamEvent, error]
+		if c.source != nil {
+			stream = c.source.Stream(llm.SingleAttempt(ctx), req)
+			if stream == nil {
+				yield(StreamEvent{}, errors.New("model source returned no stream"))
+				return
+			}
+		} else {
+			transport := client.NewClientWithHTTPClient(c.model, client.Hooks{}, tools, req.System, c.http)
+			stream = transport.Stream(llm.SingleAttempt(ctx), req.History)
+		}
+		for ev, err := range stream {
 			if err != nil {
 				yield(StreamEvent{}, err)
 				return
@@ -173,7 +198,7 @@ func (c *Client) Stream(ctx context.Context, req Request) iter.Seq2[StreamEvent,
 // and usage. Non-streaming is supported for Chat Completions; other providers
 // use their native streaming transport. onDelta sees provisional output only.
 func (c *Client) Complete(ctx context.Context, req Request, stream bool, onDelta func(StreamEvent)) (Message, error) {
-	if !stream && (c.model.API == OpenAI || c.model.API == "") {
+	if c.source == nil && !stream && (c.model.API == OpenAI || c.model.API == "") {
 		tools, err := definitions(req)
 		if err != nil {
 			return Message{}, err
@@ -206,6 +231,12 @@ func (c *Client) Complete(ctx context.Context, req Request, stream bool, onDelta
 // Compact is a single explicit model call. The caller must not persist a
 // truncated result or repeat an ambiguous billed request without reconciliation.
 func (c *Client) Compact(ctx context.Context, req CompactRequest) (CompactResult, error) {
+	if c.source != nil {
+		if compact, ok := c.source.(Compactor); ok {
+			return compact.Compact(llm.SingleAttempt(ctx), req)
+		}
+		return CompactResult{}, errors.New("model source does not support explicit compaction")
+	}
 	transport := client.NewClientWithHTTPClient(c.model, client.Hooks{}, nil, "", c.http)
 	return transport.Compact(llm.SingleAttempt(ctx), req)
 }
