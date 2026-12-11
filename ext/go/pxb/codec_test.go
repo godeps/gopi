@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/ext/go/pxb"
+	"github.com/godeps/gopi/ext/go/pxb"
 )
 
 func TestFrameRoundTrip(t *testing.T) {

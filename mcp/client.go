@@ -7,10 +7,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"maps"
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
 	upstream "github.com/godeps/gopi/internal/mcp"
 )
@@ -67,4 +69,28 @@ func (c *Client) Call(ctx context.Context, name string, args json.RawMessage) (j
 		return nil, err
 	}
 	return c.conn.CallRaw(ctx, name, object)
+}
+
+// StdioConfig uses a host-owned stream connector. The SDK does not spawn an
+// arbitrary executable, inherit ambient environment credentials, or install
+// a sandbox. The connector must honor context and Close must unblock I/O.
+type StdioConfig struct {
+	Name      string
+	Connect   func(context.Context) (io.ReadWriteCloser, error)
+	Timeout   time.Duration
+	Authorize Authorizer
+}
+
+func NewStdio(cfg StdioConfig) (*Client, error) {
+	if strings.TrimSpace(cfg.Name) == "" || cfg.Connect == nil || cfg.Authorize == nil {
+		return nil, errors.New("explicit MCP stream and authorization required")
+	}
+	if cfg.Timeout <= 0 {
+		cfg.Timeout = 60 * time.Second
+	}
+	c, err := upstream.NewStreamClient(cfg.Name, cfg.Connect, cfg.Timeout)
+	if err != nil {
+		return nil, err
+	}
+	return &Client{conn: c, authorize: cfg.Authorize}, nil
 }

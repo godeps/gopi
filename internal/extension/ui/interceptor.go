@@ -3,7 +3,7 @@ package ui
 import (
 	"slices"
 
-	ext "github.com/pulseaiclub/phi/ext/go"
+	ext "github.com/godeps/gopi/ext/go"
 )
 
 // Interceptor is one layer between extensions and a sink UI. Each hook sees its

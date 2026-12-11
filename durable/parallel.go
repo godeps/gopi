@@ -37,6 +37,9 @@ func (r *Run) TryParallelTools(ctx context.Context, step, count int) ([]gopi.Too
 		return nil, false, err
 	}
 	for i, in := range saved.Tools {
+		if r.opts.Delegation != nil && isDelegation(in.Name) {
+			return nil, false, nil
+		}
 		allowed, e := r.opts.ParallelRead(ctx, r.ref(step, i), gopi.ToolIntent{Name: in.Name, Args: append(json.RawMessage(nil), in.Args...)})
 		if e != nil {
 			return nil, false, e

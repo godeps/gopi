@@ -77,10 +77,10 @@ enabled: true          # optional, default true
 Lightweight module (no TUI deps):
 
 ```bash
-go get github.com/pulseaiclub/phi/ext/go@v0.25.6
+go get github.com/godeps/gopi/ext/go@v0.25.6
 ```
 
-(`scripts/bump.sh` tags both `vX.Y.Z` and `ext/go/vX.Y.Z`.)
+(The Go extension SDK ships in the same module and tag as GoPi.)
 
 Slow tools (HTTP fetch, long builds, …) should set `TimeoutSec` — the host’s
 default RPC wait is **30s**. Values are clamped to 1–3600.
@@ -130,8 +130,8 @@ m.RegisterTool(ext.Tool{
 package main
 
 import (
-	"github.com/pulseaiclub/phi/ext/go"
-	"github.com/pulseaiclub/phi/ext/go/phi"
+	"github.com/godeps/gopi/ext/go"
+	"github.com/godeps/gopi/ext/go/phi"
 )
 
 func main() {
@@ -174,7 +174,7 @@ func main() {
 }
 ```
 
-Requires `import "github.com/pulseaiclub/phi/ext/go/pxb"` for `SubscribeEvent` payloads.
+Requires `import "github.com/godeps/gopi/ext/go/pxb"` for `SubscribeEvent` payloads.
 
 The host renders the same extension UI for the Go, Rust, and TypeScript SDKs:
 **toast** (`Notify`), keyed **status** (`SetStatus`), **progress** (`Progress`),
@@ -512,7 +512,7 @@ them under management.
 
 | Path | Role |
 |------|------|
-| `ext/go/` (module `github.com/pulseaiclub/phi/ext/go`) | Shared types (`Tool`, events) |
+| `ext/go/` (module `github.com/godeps/gopi/ext/go`) | Shared types (`Tool`, events) |
 | `ext/go/pxb` | Binary wire protocol |
 | `ext/go/phi` | Go author SDK (`ExtensionAPI.Run`) |
 | `ext/rust` (crate `phi-ext`) | Rust author SDK (`pxb` + `phi` modules; deps: serde/serde_json + tokio `rt`) |

@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/ext/go/pxb"
+	"github.com/godeps/gopi/ext/go/pxb"
 	domain "github.com/godeps/gopi/internal/core"
 	"github.com/godeps/gopi/internal/extension"
 	"github.com/godeps/gopi/internal/extension/core"
@@ -20,8 +20,8 @@ const resolveModelExtSrc = `package main
 import (
 	"context"
 
-	"github.com/pulseaiclub/phi/ext/go"
-	"github.com/pulseaiclub/phi/ext/go/phi"
+	"github.com/godeps/gopi/ext/go"
+	"github.com/godeps/gopi/ext/go/phi"
 )
 
 func main() {
