@@ -69,12 +69,24 @@ func New(ctx context.Context, db *sql.DB, dialect string) (*Store, error) {
 		return nil, errors.New("gopi: SQL database and sqlite/postgres dialect required")
 	}
 	s := &Store{db: db, postgres: dialect == "postgres"}
-	for _, stmt := range strings.Split(schema+taskSchema+conversationSchema+contextSchema+cancelSchema+compactionSchema+billingSchema, ";") {
-		if strings.TrimSpace(stmt) != "" {
-			if _, err := db.ExecContext(ctx, stmt); err != nil {
-				return nil, err
+	// Schema installation is atomic. PostgreSQL's IF NOT EXISTS alone
+	// cannot prevent concurrent first-start catalog races.
+	if err := s.taskTx(ctx, func(tx *sql.Tx) error {
+		if s.postgres {
+			if _, err := tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(5138239376541201001)"); err != nil {
+				return err
 			}
 		}
+		for _, stmt := range strings.Split(schema+taskSchema+conversationSchema+contextSchema+cancelSchema+compactionSchema+billingSchema+importSchema, ";") {
+			if strings.TrimSpace(stmt) != "" {
+				if _, err := tx.ExecContext(ctx, stmt); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	}); err != nil {
+		return nil, err
 	}
 	return s, nil
 }
