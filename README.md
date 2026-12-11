@@ -7,15 +7,16 @@ persistent execution, session/context management, explicit tool authorization,
 Skills and MCP integration. It can run inside a Go application, or independently
 using a SQL-backed task store, durable conversation inbox and bounded worker pool.
 
-**Current release candidate: [v1.0.0-rc.1](https://github.com/godeps/gopi/tree/v1.0.0-rc.1).**
+**Current release candidate: [v1.0.0-rc.2](https://github.com/godeps/gopi/tree/v1.0.0-rc.2).**
 The last non-prerelease release is v0.4.0. The final v1.0 gate remains open. Stable production interfaces and TypeScript Pi parity are
 tracked in [issue #1](https://github.com/godeps/gopi/issues/1).
 
 GoPi is derived from Phi v0.30.5 under the MIT license. Its design also follows
 TypeScript Pi's separation of AI, Agent Core, Harness and Durable execution.
 The native standalone interactive CLI is cmd/gopi and uses the public SDK.
-The inherited Phi TUI remains a separate legacy consumer; feature-equivalent
-TUI migration is not claimed.
+The inherited Phi TUI and the public Runner now share the same model/tool
+round state machine. The TUI still owns its local JSONL storage and rendering;
+full SQL-backed legacy session migration is not claimed.
 
 ## Why GoPi
 
@@ -35,7 +36,9 @@ flowchart TD
   Apps["Go applications / host services / independent consumers / cmd/gopi"]
   Host["Host-owned Checkpoints and authorization"]
   Agent["agent: turn lifecycle"]
-  Core["gopi: shared agent loop, messages, events, usage"]
+  Core["gopi: public checkpointed Runner and shared turnloop"]
+  TUI["Legacy Phi TUI: local session adapter"]
+  TUI --> Core
   AI["ai: provider/model catalog and explicit Source"]
   Model["OpenAI / Responses / Anthropic / Gemini / PXB / custom"]
   Session["session: JSONL history, fork, compaction"]
@@ -85,7 +88,7 @@ host. JSONL history is not the SQL effect ledger.
 | `tools/workspace` | Explicitly scoped read/list and digest-checked write/edit with verifiable receipts |
 | `skills` | Explicit read-only catalog and bounded resource access |
 | `mcp` | HTTP and host-provisioned stdio discovery and authorized structured tool calls |
-| `extension` | Host-controlled middleware and authorized PXB tools, model sources, commands and lifecycle events |
+| `extension` | Host-controlled middleware and authorized PXB tools, model sources, commands, lifecycle events, intercept proposals and bounded UI notices |
 | `ext/go` and `ext/go/pxb` | In-module Go extension author SDK and PXB wire protocol |
 | `scheduler/temporal` | Optional Temporal workflow/activity adapter over exact SQL task IDs |
 | `codemode` | Deterministic tool plans and host-supplied JavaScript sandbox with durable call/output checkpoints |
@@ -97,7 +100,7 @@ host. JSONL history is not the SQL effect ledger.
 Run the following command in your Go module.
 
 ```sh
-go get github.com/godeps/gopi@v1.0.0-rc.1
+go get github.com/godeps/gopi@v1.0.0-rc.2
 ```
 
 Go 1.26.3 or newer is required by the module. The release was verified with
@@ -278,8 +281,12 @@ cleanup. The PXB library connection exposes registered tools and denies
 peer-initiated host requests. `ModelSource` routes extension-owned models
 through the public Runner; `CallCommand` and `Emit` require explicit host
 authorization. A command Submit value is a proposal, never an implicit turn.
-The full legacy TUI, UI interception and package installation surface
-is not unified with the public durable SDK.
+`Intercept` returns authorized proposals and `GateTools` supplies a deny-only
+gate that refuses rewrites of an already committed intent. The optional
+buffered UI channel carries bounded notifications; host capability RPCs are
+still denied. PXB acknowledged failures settle as failed receipts; transport
+errors remain uncertain. Full legacy TUI SQL storage and package installation
+parity are not claimed.
 No shell, arbitrary filesystem, process or plugin is automatically enabled.
 
 ## Standalone CLI and RPC
@@ -320,7 +327,8 @@ printf '%s\n' '{"method":"status","id":"greeting-1"}' | ./gopi rpc --db agent.db
 ```
 
 RPC is a local stdio JSON-line interface, not a network server. The trusted
-caller owns database access. The legacy interactive Phi TUI remains separate.
+caller owns database access. The legacy interactive Phi TUI shares the
+round state machine but retains its local session storage.
 
 ## Optional Temporal orchestration
 
@@ -370,10 +378,11 @@ and any external operation authorization.
 
 ## Current capability matrix
 
-| Capability | v1.0.0-rc.1 status |
+| Capability | v1.0.0-rc.2 status |
 | --- | --- |
 | AI protocols, explicit catalog, model streaming | Implemented |
-| Ordered Agent Core and detailed results | Implemented |
+| Ordered Agent Core and detailed results | Implemented; public Runner and legacy TUI share round ordering |
+| Provider stream completeness | Strict durable terminal/partial-tool checks for all four built-in protocols |
 | In-process turn lifecycle and steering | Implemented |
 | Local session/history/fork/compaction | Implemented |
 | Authorized tools, read-only Skills, HTTP and host-managed stdio MCP | Implemented |
@@ -384,14 +393,14 @@ and any external operation authorization.
 | Safe parallel read-tool batches | Implemented: explicit all-read classification only |
 | Durable subagent orchestration | Implemented: host-scoped model-facing spawn/wait/status |
 | SQL context compaction and model switching | Implemented: explicit idle-boundary CAS and preserved history |
-| Public extension/PXB | Implemented: authorized tools, model Source, commands and events; legacy TUI/interception parity pending |
+| Public extension/PXB | Authorized tools, model Source, commands/events, intercept proposals and UI notices; durable intent immutability preserved |
 | Local scheduler / worker pool | Implemented: caller-driven bounded Serve |
 | Temporal adapter | Implemented: exact-task activities and child workflows; live-service smoke verified |
 | Standalone CLI/RPC | Implemented: interactive persistent chat, task operations, scoped coding tools |
 | Code Mode | Implemented: deterministic plans, optional real QuickJS adapter, nested receipt replay |
 | Pricing/OTel | Implemented: logical usage, price estimates, verified external charge records and explicit observer |
 | Durable cancellation/compaction | Implemented: barriers, pre-dispatch summary ledger and reconciliation |
-| Cross-language Pi parity | Six executed common scenarios against actual TS Pi v1.9.1; full upstream suite not claimed |
+| Cross-language Pi parity | Ten executed common scenarios against actual TS Pi v1.9.1; full upstream suite not claimed |
 | Synthetic long-run SQL conversation | See v0.3 acceptance evidence |
 
 ## Roadmap to v1.0
@@ -407,6 +416,19 @@ complete without evidence.
 Hobby is a separate application and remains on its independently validated
 SDK version until an explicit compatibility, deployment and live-chat gate.
 
+## Release candidate hardening
+
+The durable HTTP provider adapters now require protocol-specific completion
+markers and reject tool-bearing truncated responses, including a tool
+introduced by the final incomplete Chat Completions chunk. Incomplete
+responses do not become a dispatchable tool checkpoint. Local legacy
+adapters retain their own compatibility and session rendering policies.
+
+See [rc.2 acceptance evidence](docs/sdk-v1-rc2-acceptance.md).
+The independent PostgreSQL fixture includes an actual process exit after
+an external effect commit; a replacement worker recovers that receipt,
+honors a concurrent cancellation barrier, and does not repeat the write.
+
 ## Development and validation
 
 ```sh
@@ -416,7 +438,7 @@ CGO_ENABLED=0 go build ./ ./examples/sdk ./cmd/gopi
 go run ./examples/sdk
 ```
 
-Release candidate acceptance: 106 Go test-bearing packages passed, 18 Race
+Earlier rc.1 acceptance: 106 Go test-bearing packages passed, 18 Race
 packages passed, CGO-disabled build and offline SDK example passed. Actual
 TS Pi v1.9.1 (commit 85d8aa1104042064da11f68c1f77cbd931dbb769) matched six
 normalized scenarios, including SQLite FIFO close/reopen. The optional
@@ -441,9 +463,8 @@ and the subprocess-exit recovery test resumed without a second model call.
 A 1,000-turn synthetic SQLite conversation completed with 2,000 committed
 messages (74.85 s in this run). See [v0.3 acceptance notes](docs/sdk-v030-acceptance.md).
 The v0.2.0 baseline is documented in [prior acceptance notes](docs/sdk-v020-acceptance.md).
-Synthetic model fixtures verify runtime semantics, not LLM quality. The full
-upstream suite, real-model recall quality, broader distributed fault acceptance
-and controlled Hobby deployment remain separate release gates.
+Synthetic model fixtures verify runtime semantics, not LLM quality. The full upstream suite, broader live-model recall quality, verified provider
+invoices, legacy SQL migration and controlled Hobby deployment remain gates.
 
 The [PostgreSQL external consumer fixture](conformance/testdata/postgres_consumer_test.go)
 requires a disposable database and pgx/v5; do not point it at application data.

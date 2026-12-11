@@ -380,7 +380,7 @@ func Stream(
 		}
 		defer httpResp.Body.Close()
 
-		processStream(httpResp.Body, func(ev core.StreamEvent, err error) bool {
+		processStreamStrict(httpResp.Body, llm.IsSingleAttempt(ctx), func(ev core.StreamEvent, err error) bool {
 			if ev.Final != nil && ev.Final.ProviderState != nil {
 				var state *core.ProviderState
 				if native != nil {
@@ -415,6 +415,7 @@ type streamEvent struct {
 		Thinking    string `json:"thinking"`
 		Signature   string `json:"signature"`
 		PartialJSON string `json:"partial_json"`
+		StopReason  string `json:"stop_reason"`
 	} `json:"delta"`
 }
 
@@ -449,6 +450,10 @@ func (u streamUsage) apply(usage *core.Usage) {
 }
 
 func processStream(body io.Reader, yield func(core.StreamEvent, error) bool) {
+	processStreamStrict(body, false, yield)
+}
+func processStreamStrict(body io.Reader, strict bool, yield func(core.StreamEvent, error) bool) {
+
 	var (
 		content     strings.Builder
 		reasoning   strings.Builder
@@ -458,6 +463,7 @@ func processStream(body io.Reader, yield func(core.StreamEvent, error) bool) {
 		toolArgs    strings.Builder
 		native      nativeCapture
 		stopped     bool
+		stopReason  string
 	)
 
 stream:
@@ -592,6 +598,9 @@ stream:
 			}
 
 		case "message_delta":
+			if ev.Delta.StopReason != "" {
+				stopReason = ev.Delta.StopReason
+			}
 			var u streamUsage
 			if len(ev.Usage) > 0 {
 				if err := json.Unmarshal(ev.Usage, &u); err != nil {
@@ -609,6 +618,10 @@ stream:
 		}
 	}
 
+	if strict && (!stopped || currentTool != nil || (len(toolCalls) > 0 && stopReason != "tool_use" && stopReason != "end_turn")) {
+		yield(core.StreamEvent{}, errors.New("incomplete Anthropic assistant response"))
+		return
+	}
 	// Anthropic sends no total; the buckets are disjoint, so they add up.
 	usage.TotalTokens = usage.PromptTokens + usage.CompletionTokens + usage.CachedTokens() + usage.CacheWriteTokens()
 	done := llm.AssistantDone(content.String(), reasoning.String(), toolCalls, usage)
