@@ -47,3 +47,19 @@ Release phases: v0.2 SDK foundation; v0.3 session/extensions; v0.4 durable task
 lifecycle; v0.5 distributed scheduling; v0.6 CLI/telemetry/Code Mode; v1.0 only
 after parity, cross-platform and application acceptance. These versions are
 targets, not promises that an entire phase has already shipped.
+
+## Progress after v0.3.0
+
+The latest README is the authoritative architecture and capability matrix.
+v0.2.0 delivered the SDK foundation. v0.3.0 adds SQL durable conversation
+admission, atomic checkpoint-derived history and next-turn promotion,
+a bounded local worker service, fenced child-agent creation and explicit
+all-read parallel tool batches.
+
+Remaining gates: SQL session/context compaction and model switching;
+model-facing durable subagent tools (including safe suspension during a
+tool call), public extension/PXB and controlled stdio integration, a Temporal
+adapter, a shared SDK-based CLI/RPC, Code Mode, telemetry/cost receipts,
+pinned TS conformance, cross-platform runtime tests and real application
+integration. Do not confuse synthetic long-run tests with model recall or
+full TS parity. The v1.0 gate is not yet met.
