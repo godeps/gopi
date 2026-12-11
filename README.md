@@ -459,6 +459,20 @@ The independent PostgreSQL fixture includes an actual process exit after
 an external effect commit; a replacement worker recovers that receipt,
 honors a concurrent cancellation barrier, and does not repeat the write.
 
+## v1.0.0 release evidence
+
+The stable tag points at 85185e5, merged via PR #10. All four manual
+[CI jobs](https://github.com/godeps/gopi/actions/runs/48748757459)
+passed on code commit 4571469; the merged code tree is identical.
+A separate module downloaded the published v1.0.0 with no source
+replacement and recovered an unfinished checkpoint from a database
+created by the released rc.2 module, without a provider request.
+The real-model 30-turn test passed with two summaries/reopens, four
+correct fact/correction recalls and 60 original messages preserved.
+All four independent PostgreSQL 16 consumer contracts passed.
+See [the stable release](https://github.com/godeps/gopi/releases/tag/v1.0.0)
+and [acceptance details](docs/sdk-v1-acceptance.md).
+
 ## Development and validation
 
 ```sh
