@@ -38,6 +38,7 @@ type Manager struct {
 type ManagerConfig struct {
 	sessionDir  string
 	shouldFlush bool
+	immediate   bool
 	parentID    string
 	model       string
 }
@@ -61,6 +62,11 @@ func WithShouldFlush(shouldFlush bool) OptionFunc {
 		config.shouldFlush = shouldFlush
 		return config
 	}
+}
+
+// WithImmediateFlush persists even the initial header and pre-answer inputs.
+func WithImmediateFlush() OptionFunc {
+	return func(c ManagerConfig) ManagerConfig { c.immediate = true; c.shouldFlush = true; return c }
 }
 
 // WithSessionDir returns an option that sets the directory for session files.
@@ -117,7 +123,7 @@ func NewSessionManager(sessionPath string, opt ...ManagerOption) (*Manager, erro
 	m.entries = append(m.entries, header)
 
 	if config.shouldFlush {
-		if err := os.MkdirAll(config.sessionDir, 0o755); err != nil {
+		if err := os.MkdirAll(config.sessionDir, 0o700); err != nil {
 			return nil, err
 		}
 		fileTimestamp := time.Now().Format("2006-01-02T15-04-05")
@@ -125,6 +131,12 @@ func NewSessionManager(sessionPath string, opt ...ManagerOption) (*Manager, erro
 	}
 	if err := m.SetModel(config.model); err != nil {
 		return nil, err
+	}
+	if config.immediate && !m.flushed {
+		if err := m.flushAllEntries(); err != nil {
+			return nil, err
+		}
+		m.flushed = true
 	}
 	return m, nil
 }
@@ -265,11 +277,14 @@ func (sm *Manager) Fork() (*Manager, error) {
 	entries = append(entries, branch...)
 
 	path := filepath.Join(filepath.Dir(sm.sessionFile), fmt.Sprintf("%s_%s.jsonl", stamp, id))
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
 	if err != nil {
 		return nil, fmt.Errorf("session: create fork %s: %w", path, err)
 	}
 	err = sm.encodeEntries(f, entries)
+	if err == nil && sm.config.immediate {
+		err = f.Sync()
+	}
 	if closeErr := f.Close(); err == nil {
 		err = closeErr
 	}
@@ -287,6 +302,7 @@ func (sm *Manager) Fork() (*Manager, error) {
 		}
 		return nil, fmt.Errorf("session: reopen fork %s: %w", path, err)
 	}
+	fork.config.immediate = sm.config.immediate
 	return fork, nil
 }
 
@@ -372,7 +388,7 @@ func (sm *Manager) appendEntry(entry MessageEntry) error {
 	if msgEntry, ok := entry.(SessionMessageEntry); ok && msgEntry.Message.Role == core.RoleAssistant {
 		sm.hasAssistantMsg = true
 	}
-	if !sm.hasAssistantMsg && !sm.flushed {
+	if !sm.hasAssistantMsg && !sm.flushed && !sm.config.immediate {
 		return nil
 	}
 	return sm.flush(entry)
@@ -390,21 +406,30 @@ func (sm *Manager) flush(entry MessageEntry) error {
 }
 
 func (sm *Manager) flushAllEntries() error {
-	f, err := os.Create(sm.sessionFile)
+	f, err := os.OpenFile(sm.sessionFile, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
 	if err != nil {
 		return err
 	}
-	defer f.Close()
-	return sm.encodeEntries(f, sm.entries)
+	err = sm.encodeEntries(f, sm.entries)
+	if err == nil && sm.config.immediate {
+		err = f.Sync()
+	}
+	err = errors.Join(err, f.Close())
+	if err != nil {
+		_ = os.Remove(sm.sessionFile)
+	}
+	return err
 }
-
 func (sm *Manager) appendFile(entry MessageEntry) error {
-	f, err := os.OpenFile(sm.sessionFile, os.O_APPEND|os.O_WRONLY, 0o644)
+	f, err := os.OpenFile(sm.sessionFile, os.O_APPEND|os.O_WRONLY, 0o600)
 	if err != nil {
 		return err
 	}
-	defer f.Close()
-	return sm.encodeEntries(f, []MessageEntry{entry})
+	err = sm.encodeEntries(f, []MessageEntry{entry})
+	if err == nil && sm.config.immediate {
+		err = f.Sync()
+	}
+	return errors.Join(err, f.Close())
 }
 
 func (*Manager) encodeEntries(f *os.File, entries []MessageEntry) error {

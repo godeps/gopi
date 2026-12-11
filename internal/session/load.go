@@ -208,7 +208,13 @@ func DeleteSession(dir, id string) (string, error) {
 }
 
 // OpenSession loads a JSONL session file and returns a Manager ready to append.
-func OpenSession(path string) (*Manager, error) {
+func OpenSession(path string) (*Manager, error) { return openSession(path, false) }
+
+// OpenImmediateSession selects fsync on appends for an explicitly owned
+// single-writer transcript. It is not a substitute for a SQL effect ledger.
+func OpenImmediateSession(path string) (*Manager, error) { return openSession(path, true) }
+
+func openSession(path string, immediate bool) (*Manager, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
@@ -251,6 +257,14 @@ func OpenSession(path string) (*Manager, error) {
 				return nil, fmt.Errorf("session: first entry must be session header at %s:%d", path, lineNo)
 			}
 			id := entry.GetID()
+			if immediate {
+				if id == "" || byIDs[id] != nil {
+					return nil, fmt.Errorf("session: duplicate or empty entry ID at line %d", lineNo)
+				}
+				if parent := entry.GetParent(); parent != nil && byIDs[*parent] == nil {
+					return nil, fmt.Errorf("session: missing preceding parent at line %d", lineNo)
+				}
+			}
 			byIDs[id] = entry
 			entries = append(entries, entry)
 			leafID = &id
@@ -279,6 +293,7 @@ func OpenSession(path string) (*Manager, error) {
 		config: ManagerConfig{
 			sessionDir:  filepath.Dir(path),
 			shouldFlush: true,
+			immediate:   immediate,
 			parentID:    parent,
 		},
 		hasAssistantMsg: hasAssistantMsg,

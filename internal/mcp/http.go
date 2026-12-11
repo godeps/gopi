@@ -24,12 +24,13 @@ const (
 
 // httpTransport speaks JSON-RPC over HTTP POST (plain JSON or SSE body).
 type httpTransport struct {
-	name      string
-	url       string
-	headers   map[string]string
-	client    *http.Client
-	id        atomic.Int64
-	sessionID string
+	name            string
+	url             string
+	headers         map[string]string
+	client          *http.Client
+	id              atomic.Int64
+	sessionID       string
+	sharedTransport bool
 }
 
 func newHTTPTransport(name string, cfg ServerConfig) (*httpTransport, error) {
@@ -44,7 +45,8 @@ func newHTTPTransport(name string, cfg ServerConfig) (*httpTransport, error) {
 		url:     url,
 		headers: headers,
 		client: &http.Client{
-			Timeout: defaultTimeout,
+			Timeout:       defaultTimeout,
+			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 			Transport: &http.Transport{
 				Proxy: nil, // prefer direct; MCP endpoints are often local
 				DialContext: (&net.Dialer{
@@ -78,11 +80,14 @@ func (t *httpTransport) call(ctx context.Context, method string, params map[stri
 		t.sessionID = sid
 	}
 
-	body, err := io.ReadAll(io.LimitReader(resp.Body, httpMaxBody))
+	body, err := io.ReadAll(io.LimitReader(resp.Body, httpMaxBody+1))
 	if err != nil {
 		return nil, fmt.Errorf("mcp http %s read: %w", method, err)
 	}
-	if resp.StatusCode >= 400 {
+	if len(body) > httpMaxBody {
+		return nil, fmt.Errorf("mcp http %s: response too large", method)
+	}
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return nil, fmt.Errorf(
 			"mcp http %s: HTTP %d: %s",
 			method,
@@ -94,6 +99,13 @@ func (t *httpTransport) call(ctx context.Context, method string, params map[stri
 	rpc, err := parseHTTPOrSSEBody(body)
 	if err != nil {
 		return nil, err
+	}
+	// A different request's result must never settle the current tool call.
+	if v, ok := rpc.ID.(float64); !ok || v != float64(id) || rpc.Method != "" {
+		return nil, errResponseIDMismatch
+	}
+	if rpc.Error == nil && len(rpc.Result) == 0 {
+		return nil, fmt.Errorf("mcp %s: missing result", method)
 	}
 	return resultOrError(method, rpc)
 }
@@ -111,16 +123,19 @@ func (t *httpTransport) notify(ctx context.Context, method string, params map[st
 	}
 	resp, err := t.client.Do(req)
 	if err != nil {
-		return nil // fire-and-forget
+		return err
 	}
-	_, _ = io.Copy(io.Discard, resp.Body)
+	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, httpMaxBody))
 	_ = resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return fmt.Errorf("mcp notify %s: HTTP %d", method, resp.StatusCode)
+	}
 	return nil
 }
 
 func (t *httpTransport) close() error {
 	t.sessionID = ""
-	if t.client != nil {
+	if t.client != nil && !t.sharedTransport {
 		t.client.CloseIdleConnections()
 	}
 	return nil

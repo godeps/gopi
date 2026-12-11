@@ -47,6 +47,11 @@ func Parse(skillFilePath string) (*Skill, error) {
 		return nil, err
 	}
 
+	return ParseContent(skillFilePath, content)
+}
+
+// ParseContent shares the parser with SDK callers that own a bounded root.
+func ParseContent(skillFilePath string, content []byte) (*Skill, error) {
 	contentStr := string(content)
 	if !strings.HasPrefix(contentStr, frontmatterDelimiter) {
 		return nil, ErrInvalidFrontmatter
