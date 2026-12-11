@@ -51,7 +51,8 @@ func Materialize(ctx context.Context, dir, name, version, mainGo string) error {
 		return fmt.Errorf("go mod tidy: %w\n%s", err, out)
 	}
 	bin := platform.ExecutableName("extbin")
-	cmd = exec.CommandContext(ctx, "go", "build", "-o", bin, ".")
+	// Generated extension modules are not VCS working copies.
+	cmd = exec.CommandContext(ctx, "go", "build", "-buildvcs=false", "-o", bin, ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=0")
 	if out, err := cmd.CombinedOutput(); err != nil {

@@ -1,6 +1,7 @@
 package compaction
 
 import (
+	"errors"
 	"slices"
 
 	"github.com/godeps/gopi/internal/core"
@@ -19,6 +20,14 @@ var defaultSettings = Settings{
 	enabled:          true,
 	reverseTokens:    16384,
 	keepRecentTokens: 20000,
+}
+
+// NewSettings constructs explicit thresholds for SDK callers.
+func NewSettings(reserve, recent int) (Settings, error) {
+	if reserve < 0 || recent <= 0 {
+		return Settings{}, errors.New("invalid compaction thresholds")
+	}
+	return Settings{enabled: true, reverseTokens: reserve, keepRecentTokens: recent}, nil
 }
 
 // DefaultSettings returns the default compaction settings for use by callers outside this package.

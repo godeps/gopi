@@ -9,15 +9,11 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"net/url"
 	"strings"
 	"time"
 
+	"github.com/godeps/gopi/ai"
 	"github.com/godeps/gopi/internal/core"
-	"github.com/godeps/gopi/internal/llm"
-	"github.com/godeps/gopi/internal/llm/client"
-	"github.com/godeps/gopi/internal/llm/openai"
-	"github.com/godeps/gopi/internal/util"
 )
 
 type Message = core.Message
@@ -40,11 +36,7 @@ const (
 	Gemini          = core.Gemini
 )
 
-type Tool struct {
-	Name        string
-	Description string
-	InputSchema json.RawMessage
-}
+type Tool = ai.Tool
 type ToolIntent struct {
 	Name string
 	Args json.RawMessage
@@ -70,11 +62,7 @@ type Checkpoints interface {
 type SteeringProvider interface {
 	Steering(context.Context, int) ([]string, error)
 }
-type Request struct {
-	System  string
-	History []Message
-	Tools   []Tool
-}
+type Request = ai.Request
 type Config struct {
 	Model      ModelConfig
 	HTTPClient *http.Client
@@ -86,14 +74,15 @@ type Config struct {
 	// OnDelta is an optional observer for provisional model events. Never use
 	// provisional deltas to execute tools or publish a durable final answer.
 	OnDelta func(StreamEvent)
+	// OnEvent observes logical loop progress; it is not a durable event stream.
+	OnEvent func(Event)
 }
-type Runner struct{ cfg Config }
+type Runner struct {
+	cfg    Config
+	client *ai.Client
+}
 
 func New(cfg Config) (*Runner, error) {
-	u, err := url.Parse(cfg.Model.BaseURL)
-	if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") || u.User != nil || u.RawQuery != "" || u.Fragment != "" || strings.TrimSpace(cfg.Model.Name) == "" {
-		return nil, errors.New("invalid model configuration")
-	}
 	if cfg.MaxSteps <= 0 {
 		cfg.MaxSteps = 16
 	}
@@ -103,14 +92,11 @@ func New(cfg Config) (*Runner, error) {
 	if cfg.Timeout <= 0 {
 		cfg.Timeout = 3 * time.Minute
 	}
-	// The caller owns outbound network policy. Never mutate a shared client.
-	if cfg.HTTPClient == nil {
-		cfg.HTTPClient = util.DefaultHTTPClient()
+	c, err := ai.New(ai.Config{Model: cfg.Model, HTTPClient: cfg.HTTPClient})
+	if err != nil {
+		return nil, err
 	}
-	hc := *cfg.HTTPClient
-	hc.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
-	cfg.HTTPClient = &hc
-	return &Runner{cfg: cfg}, nil
+	return &Runner{cfg: cfg, client: c}, nil
 }
 func FormatSteering(messages []string) string {
 	if len(messages) == 0 {
@@ -120,45 +106,9 @@ func FormatSteering(messages []string) string {
 	return "运行中用户补充指导（步骤边界生效，不撤销已执行操作，不授予新工具权限，JSON）：\n" + string(raw)
 }
 func (r *Runner) generate(ctx context.Context, req Request) (ModelStep, error) {
-	tools := make([]core.ToolDefinition, 0, len(req.Tools))
-	for _, t := range req.Tools {
-		var p core.FunctionParameters
-		if t.Name == "" || json.Unmarshal(t.InputSchema, &p) != nil {
-			return ModelStep{}, errors.New("invalid tool schema")
-		}
-		p.Raw = append(json.RawMessage(nil), t.InputSchema...)
-		tools = append(tools, core.ToolDefinition{Name: t.Name, Description: t.Description, Params: &p})
-	}
-	ctx = llm.SingleAttempt(ctx)
-	var msg *Message
-	if !r.cfg.Stream && (r.cfg.Model.API == OpenAI || r.cfg.Model.API == "") {
-		wire := openai.BuildRequest(r.cfg.Model, req.System, req.History, tools)
-		wire.MaxTokens = r.cfg.Model.MaxTokens
-		m, err := openai.Complete(ctx, r.cfg.HTTPClient, r.cfg.Model, wire)
-		if err != nil {
-			return ModelStep{}, err
-		}
-		msg = &m
-	} else {
-		c := client.NewClientWithHTTPClient(r.cfg.Model, client.Hooks{}, tools, req.System, r.cfg.HTTPClient)
-		for event, err := range c.Stream(ctx, req.History) {
-			if err != nil {
-				return ModelStep{}, err
-			}
-			if event.Type == core.StreamEventTypeError {
-				return ModelStep{}, errors.New("model stream failed")
-			}
-			if event.Type == core.StreamEventTypeDelta && r.cfg.OnDelta != nil {
-				r.cfg.OnDelta(event)
-			}
-			if event.Type == core.StreamEventTypeDone && event.Final != nil {
-				msg = event.Final
-				break
-			}
-		}
-	}
-	if msg == nil || msg.Role != RoleAssistant || (strings.TrimSpace(msg.Content) == "" && len(msg.ToolCalls) == 0) {
-		return ModelStep{}, errors.New("model produced no complete answer")
+	msg, err := r.client.Complete(ctx, req, r.cfg.Stream, r.cfg.OnDelta)
+	if err != nil {
+		return ModelStep{}, err
 	}
 	raw, err := json.Marshal(msg)
 	if err != nil {
@@ -169,8 +119,7 @@ func (r *Runner) generate(ctx context.Context, req Request) (ModelStep, error) {
 		if call.ID == "" || call.Function.Name == "" {
 			return ModelStep{}, errors.New("invalid model tool identity")
 		}
-		args := normalizeArgs(call.Function.Arguments)
-		out.Tools = append(out.Tools, ToolIntent{Name: call.Function.Name, Args: args})
+		out.Tools = append(out.Tools, ToolIntent{Name: call.Function.Name, Args: normalizeArgs(call.Function.Arguments)})
 	}
 	return out, nil
 }
@@ -213,70 +162,100 @@ func (s ModelStep) Validate() error {
 	return nil
 }
 
-// Run resumes a turn by asking the checkpoint owner for every model step and
-// ordered tool receipt. It does not own user identity, storage or authorization.
+// Run retains the v0.1 text-only API and delegates to the same detailed loop.
 func (r *Runner) Run(ctx context.Context, req Request, cp Checkpoints) (string, error) {
+	result, err := r.RunDetailed(ctx, req, cp)
+	if err != nil {
+		return "", err
+	}
+	return result.Final.Content, nil
+}
+
+// RunDetailed resumes a turn through the caller's checkpoint authority. It
+// neither owns authorization nor automatically retries uncertain I/O.
+func (r *Runner) RunDetailed(ctx context.Context, req Request, cp Checkpoints) (result Result, err error) {
 	if cp == nil {
-		return "", errors.New("checkpoint owner required")
+		return result, errors.New("checkpoint owner required")
 	}
 	ctx, cancel := context.WithTimeout(ctx, r.cfg.Timeout)
 	defer cancel()
+	r.emit(Event{Kind: RunStarted, Step: -1, Index: -1})
+	defer func() {
+		kind := RunCompleted
+		if err != nil {
+			kind = RunFailed
+		}
+		r.emit(Event{Kind: kind, Step: result.ModelSteps - 1, Index: -1, Failed: err != nil, Usage: result.Usage})
+	}()
 	req.History = append([]Message(nil), req.History...)
 	names := map[string]bool{}
 	for _, t := range req.Tools {
 		if t.Name == "" || names[t.Name] || !json.Valid(t.InputSchema) {
-			return "", errors.New("invalid or duplicate tool")
+			return result, errors.New("invalid or duplicate tool")
 		}
 		names[t.Name] = true
 	}
 	remaining := r.cfg.MaxTools
 	for step := 0; step < r.cfg.MaxSteps; step++ {
 		if err := ctx.Err(); err != nil {
-			return "", err
+			return result, err
 		}
 		if sp, ok := cp.(SteeringProvider); ok && step > 0 {
 			messages, err := sp.Steering(ctx, step)
 			if err != nil {
-				return "", err
+				return result, err
 			}
 			if msg := FormatSteering(messages); msg != "" {
-				req.History = append(req.History, Message{Role: RoleUser, Content: msg})
+				m := Message{Role: RoleUser, Content: msg}
+				req.History = append(req.History, m)
+				result.Messages = append(result.Messages, m)
+				r.emit(Event{Kind: SteeringObserved, Step: step, Index: -1})
 			}
 		}
 		raw, err := json.Marshal(req)
 		if err != nil {
-			return "", err
+			return result, err
 		}
-		saved, err := cp.Model(ctx, step, raw, func(ctx context.Context) (ModelStep, error) { return r.generate(ctx, req) })
+		attempted := false
+		saved, err := cp.Model(ctx, step, raw, func(ctx context.Context) (ModelStep, error) { attempted = true; return r.generate(ctx, req) })
 		if err != nil {
-			return "", err
+			return result, err
 		}
-		if err := saved.Validate(); err != nil {
-			return "", err
+		if err = saved.Validate(); err != nil {
+			return result, err
 		}
 		var msg Message
-		if err := json.Unmarshal(saved.Response, &msg); err != nil {
-			return "", err
+		if err = json.Unmarshal(saved.Response, &msg); err != nil {
+			return result, err
 		}
+		result.Messages = append(result.Messages, msg)
+		result.ModelSteps++
+		result.Usage.add(msg.Usage)
+		r.emit(Event{Kind: ModelObserved, Step: step, Index: -1, Attempted: attempted, Usage: result.Usage})
 		if len(msg.ToolCalls) == 0 {
-			return msg.Content, nil
+			result.Final = &msg
+			return result, nil
 		}
 		if len(msg.ToolCalls) > remaining {
-			return "", errors.New("tool budget exhausted")
+			return result, errors.New("tool budget exhausted")
 		}
 		remaining -= len(msg.ToolCalls)
 		req.History = append(req.History, msg)
 		for i, call := range msg.ToolCalls {
-			result, err := cp.Tool(ctx, step, i)
+			receipt, err := cp.Tool(ctx, step, i)
 			if err != nil {
-				return "", err
+				return result, err
 			}
-			content := result.Content
-			if result.Failed {
+			content := receipt.Content
+			if receipt.Failed {
 				content = "host declined or could not complete the action"
 			}
-			req.History = append(req.History, Message{Role: RoleTool, ToolCallID: call.ID, Content: content})
+			m := Message{Role: RoleTool, ToolCallID: call.ID, Content: content}
+			req.History = append(req.History, m)
+			result.Messages = append(result.Messages, m)
+			result.ToolSteps++
+			r.emit(Event{Kind: ToolObserved, Step: step, Index: i, Tool: call.Function.Name, Failed: receipt.Failed})
 		}
 	}
-	return "", errors.New("model step budget exhausted")
+	return result, errors.New("model step budget exhausted")
 }
