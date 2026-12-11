@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"os/exec"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -135,7 +136,7 @@ func TestPostgresFencedTasks(t *testing.T) {
 	if err = b.FinishTask(ctx, childLease, durable.Succeeded, json.RawMessage(`"child-result"`)); err != nil {
 		t.Fatal(err)
 	}
-	_, old, err := a.ClaimTask(ctx, "old", "v1", 150*time.Millisecond)
+	_, old, err := a.ClaimTask(ctx, "old", "v1", 30*time.Second)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -156,6 +157,9 @@ func TestPostgresFencedTasks(t *testing.T) {
 	}
 	if _, err = r.Tool(ctx, 0, 0); !errors.Is(err, durable.ErrUnknown) {
 		t.Fatal(err)
+	}
+	if _, e := db1.ExecContext(ctx, "UPDATE gopi_tasks SET lease_until=0 WHERE id=$1", old.TaskID); e != nil {
+		t.Fatal(e)
 	}
 	var next durable.Lease
 	for i := 0; i < 50; i++ {
@@ -336,4 +340,144 @@ func TestPostgresConversationOrdering(t *testing.T) {
 		t.Fatalf("original transcript %d %v", len(full), e)
 	}
 
+}
+
+// TestPostgresProcessCrashAfterExternalEffect uses a genuine process exit
+// between an external write and its GoPi receipt. The external effect table
+// is a disposable stand-in for an operation-ID-aware external service.
+func TestPostgresProcessCrashAfterExternalEffect(t *testing.T) {
+	dsn := os.Getenv("GOPI_POSTGRES_TEST_URL")
+	if dsn == "" {
+		t.Fatal("disposable PostgreSQL DSN required")
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	db, e := sql.Open("pgx", dsn)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer db.Close()
+	s, e := durable.New(ctx, db, "postgres")
+	if e != nil {
+		t.Fatal(e)
+	}
+	const id = "pg-process-crash"
+	message := gopi.Message{Role: gopi.RoleAssistant, ToolCalls: []gopi.ToolCall{{ID: "write", Function: gopi.Function{Name: "write", Arguments: "{}"}}}}
+	raw, e := json.Marshal(message)
+	if e != nil {
+		t.Fatal(e)
+	}
+	step := gopi.ModelStep{Response: raw, Tools: []gopi.ToolIntent{{Name: "write", Args: json.RawMessage("{}")}}}
+	if os.Getenv("GOPI_TEST_EFFECT_CHILD") == "1" {
+		_, l, e := s.ClaimTaskID(ctx, id, "crash-process", "crash-v1", 2*time.Second)
+		if e != nil {
+			t.Fatal(e)
+		}
+		cp, e := s.OpenTaskRun(ctx, l, durable.Options{Binding: "crash-binding", Execute: func(ctx context.Context, ref durable.ToolRef, _ gopi.ToolIntent) (gopi.ToolResult, error) {
+			// Independent connection and commit, not part of the checkpoint tx.
+			if _, e := db.ExecContext(ctx, "INSERT INTO gopi_test_effects(operation_id,result) VALUES($1,$2)", ref.OperationID, "effect done"); e != nil {
+				return gopi.ToolResult{}, e
+			}
+			os.Exit(17)
+			return gopi.ToolResult{}, errors.New("unreachable")
+		}})
+		if e != nil {
+			t.Fatal(e)
+		}
+		if _, e = cp.Model(ctx, 0, json.RawMessage("{}"), func(context.Context) (gopi.ModelStep, error) { return step, nil }); e != nil {
+			t.Fatal(e)
+		}
+		if _, e = cp.Tool(ctx, 0, 0); e != nil {
+			t.Fatal(e)
+		}
+		t.Fatal("expected child exit")
+	}
+	if _, e = db.ExecContext(ctx, "CREATE TABLE gopi_test_effects(operation_id TEXT PRIMARY KEY,result TEXT NOT NULL)"); e != nil {
+		t.Fatal(e)
+	}
+	if _, e = s.SubmitTask(ctx, durable.TaskSpec{ID: id, Binding: "crash-binding", Version: "crash-v1", Request: json.RawMessage("{}")}); e != nil {
+		t.Fatal(e)
+	}
+	executable, e := os.Executable()
+	if e != nil {
+		t.Fatal(e)
+	}
+	cmd := exec.CommandContext(ctx, executable, "-test.run=^TestPostgresProcessCrashAfterExternalEffect$")
+	cmd.Env = append(os.Environ(), "GOPI_TEST_EFFECT_CHILD=1")
+	output, e := cmd.CombinedOutput()
+	var exit *exec.ExitError
+	if !errors.As(e, &exit) || exit.ExitCode() != 17 {
+		t.Fatalf("unexpected child exit: %v %s", e, output)
+	}
+	// Independently reopen SQL to simulate a replacement worker. Request
+	// cancellation before the old lease expires: unresolved effects must
+	// still be reconciled before a terminal cancelled state is allowed.
+	b, e := sql.Open("pgx", dsn)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer b.Close()
+	other, e := durable.New(ctx, b, "postgres")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if st, e := other.RequestCancellation(ctx, id); e != nil || st != durable.Running {
+		t.Fatalf("barrier: %v %v", st, e)
+	}
+	var l durable.Lease
+	for i := 0; i < 150; i++ {
+		_, l, e = other.ClaimTaskID(ctx, id, "replacement", "crash-v1", 5*time.Second)
+		if e == nil {
+			break
+		}
+		if !errors.Is(e, durable.ErrNoTask) {
+			t.Fatal(e)
+		}
+		time.Sleep(25 * time.Millisecond)
+	}
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = other.FinishTask(ctx, l, durable.Cancelled, nil); !errors.Is(e, durable.ErrUnknown) {
+		t.Fatalf("unknown cancellation accepted: %v", e)
+	}
+	cp, e := other.OpenTaskRun(ctx, l, durable.Options{Binding: "crash-binding", Execute: func(context.Context, durable.ToolRef, gopi.ToolIntent) (gopi.ToolResult, error) {
+		t.Error("duplicate dispatch")
+		return gopi.ToolResult{}, errors.New("duplicate")
+	}, ReconcileTool: func(ctx context.Context, ref durable.ToolRef, _ gopi.ToolIntent) (gopi.ToolResult, bool, error) {
+		var result string
+		e := b.QueryRowContext(ctx, "SELECT result FROM gopi_test_effects WHERE operation_id=$1", ref.OperationID).Scan(&result)
+		if errors.Is(e, sql.ErrNoRows) {
+			return gopi.ToolResult{}, false, nil
+		}
+		return gopi.ToolResult{Content: result}, e == nil, e
+	}})
+	if e != nil {
+		t.Fatal(e)
+	}
+	if r, e := cp.Tool(ctx, 0, 0); e != nil || r.Content != "effect done" {
+		t.Fatalf("receipt %v %v", r, e)
+	}
+	if _, e = cp.Model(ctx, 1, json.RawMessage("{}"), func(context.Context) (gopi.ModelStep, error) {
+		t.Error("unexpected new model dispatch")
+		return step, nil
+	}); !errors.Is(e, durable.ErrCancellationRequested) {
+		t.Fatalf("cancel barrier %v", e)
+	}
+	if e = other.FinishTask(ctx, l, durable.Cancelled, nil); e != nil {
+		t.Fatal(e)
+	}
+	var n int
+	if e = b.QueryRowContext(ctx, "SELECT count(*) FROM gopi_test_effects").Scan(&n); e != nil || n != 1 {
+		t.Fatalf("external count %d %v", n, e)
+	}
+	events, e := other.TaskEvents(ctx, id, 0, 100)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for i, v := range events {
+		if v.Sequence != int64(i+1) {
+			t.Fatal("event gap")
+		}
+	}
 }

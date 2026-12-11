@@ -384,7 +384,7 @@ func Stream(
 			return
 		}
 		defer httpResp.Body.Close()
-		processStream(httpResp.Body, yield)
+		processStreamStrict(httpResp.Body, llm.IsSingleAttempt(ctx), yield)
 	}
 }
 
@@ -406,6 +406,11 @@ type chunk struct {
 }
 
 func processStream(body io.Reader, yield func(core.StreamEvent, error) bool) {
+	processStreamStrict(body, false, yield)
+}
+func processStreamStrict(body io.Reader, strict bool, yield func(core.StreamEvent, error) bool) {
+	finishReason := ""
+
 	var (
 		text      strings.Builder
 		reasoning strings.Builder
@@ -441,6 +446,9 @@ func processStream(body io.Reader, yield func(core.StreamEvent, error) bool) {
 		}
 
 		for _, cand := range ck.Candidates {
+			if cand.FinishReason != "" {
+				finishReason = cand.FinishReason
+			}
 			for _, p := range cand.Content.Parts {
 				// Thinking parts (Gemini 2.x+ with thoughts enabled) must not leak
 				// into visible content; surface them as reasoning instead.
@@ -476,6 +484,10 @@ func processStream(body io.Reader, yield func(core.StreamEvent, error) bool) {
 				}
 			}
 		}
+	}
+	if strict && (finishReason == "" || (len(toolCalls) > 0 && finishReason != "STOP")) {
+		yield(core.StreamEvent{}, errors.New("incomplete Gemini assistant response"))
+		return
 	}
 	yield(llm.AssistantDone(text.String(), reasoning.String(), toolCalls, usage), nil)
 }

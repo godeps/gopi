@@ -14,6 +14,7 @@ import (
 	"github.com/godeps/gopi/internal/session"
 	"github.com/godeps/gopi/internal/session/compaction"
 	"github.com/godeps/gopi/internal/skills"
+	"github.com/godeps/gopi/internal/turnloop"
 )
 
 // Engine drives the agent loop: stream → tools → stream…
@@ -130,89 +131,60 @@ func (engine *Engine) Loop(ctx context.Context, prompt string, opts LoopOpts) it
 			}
 		}
 
-		toolRounds := 0
 		overflowRecovered := false
-		for {
-			if ctx.Err() != nil {
-				return
-			}
-
-			// Check the threshold before every request, not just at the end of the
-			// turn: a turn that keeps calling tools can cross the window while it
-			// runs, and the turn-end check never sees it. Overflow recovery is the
-			// only other guard, and it needs the provider to reject the request
-			// first. A repeat attempt is cheap — the cut has nothing left to
-			// summarize once the kept tail is all that remains — so this needs no
-			// "already tried" bookkeeping.
-			did, err := engine.compactIfNeeded(ctx, yield, engine.estimateContextTokens())
-			if err != nil {
-				yield(nil, err)
-				return
-			}
-			if did {
-				continue
-			}
-
-			engine.executor.ext.EmitTurnStart(toolRounds)
-
-			msgs := engine.session.BuildContext()
-
-			msg, completeEvent, err := engine.streamTurn(ctx, yield, msgs)
-			if err != nil {
-				if !overflowRecovered && llm.IsContextOverflow(err) {
-					did, cerr := engine.compactNow(ctx, yield, CompactAuto)
-					if cerr == nil && did {
-						overflowRecovered = true
+		err := turnloop.Run(ctx, turnloop.Limits{SettleCancelledBatch: true}, turnloop.Driver{
+			Model: func(ctx context.Context, step int) (core.Message, bool, error) {
+				for {
+					if ctx.Err() != nil {
+						return core.Message{}, true, nil
+					}
+					did, err := engine.compactIfNeeded(ctx, yield, engine.estimateContextTokens())
+					if err != nil {
+						return core.Message{}, false, err
+					}
+					if did {
 						continue
 					}
-					// Keep the overflow first (IsContextOverflow still matches) and say
-					// why recovery could not help.
-					err = errors.Join(err, cerr)
+					engine.executor.ext.EmitTurnStart(step)
+					msg, completeEvent, err := engine.streamTurn(ctx, yield, engine.session.BuildContext())
+					if err != nil {
+						if !overflowRecovered && llm.IsContextOverflow(err) {
+							did, cerr := engine.compactNow(ctx, yield, CompactAuto)
+							if cerr == nil && did {
+								overflowRecovered = true
+								continue
+							}
+							err = errors.Join(err, cerr)
+						}
+						return core.Message{}, false, err
+					}
+					if completeEvent == nil || !yield(completeEvent, nil) {
+						return core.Message{}, true, nil
+					}
+					if err = engine.session.Append(msg); err != nil {
+						return core.Message{}, false, err
+					}
+					return msg, false, nil
 				}
-				yield(nil, err)
-				return
-			}
-			if completeEvent == nil {
-				// Cancelled or consumer stopped — no error to surface.
-				return
-			}
-
-			if !yield(completeEvent, nil) {
-				return
-			}
-
-			if err := engine.session.Append(msg); err != nil {
-				yield(nil, err)
-				return
-			}
-
-			if len(msg.ToolCalls) == 0 {
-				engine.executor.ext.EmitTurnEnd(toolRounds)
-				// Turn finished — compact using this assistant's usage. The
-				// threshold reads context size the same way the composer does.
-				if _, err := engine.compactIfNeeded(ctx, yield, msg.Usage.ContextTokens()); err != nil {
-					yield(nil, err)
+			},
+			Tools: func(ctx context.Context, step int, msg core.Message) (bool, error) {
+				toolMsgs, stop, _ := engine.executor.Run(ctx, msg.ToolCalls, func(td session.ToolData) bool { return yield(td, nil) })
+				if err := engine.session.Append(toolMsgs...); err != nil {
+					return false, err
 				}
-				return
-			}
-
-			toolRounds++
-			toolMsgs, stop, _ := engine.executor.Run(ctx, msg.ToolCalls, func(td session.ToolData) bool {
-				return yield(td, nil)
-			})
-			if err := engine.session.Append(toolMsgs...); err != nil {
-				yield(nil, err)
-				return
-			}
-			engine.executor.ext.EmitTurnEnd(toolRounds - 1)
-			if stop {
-				return
-			}
-
-			if ctx.Err() != nil {
-				return
-			}
+				engine.executor.ext.EmitTurnEnd(step)
+				return stop, nil
+			},
+			Finish: func(ctx context.Context, step int, msg core.Message) error {
+				engine.executor.ext.EmitTurnEnd(step)
+				_, err := engine.compactIfNeeded(ctx, yield, msg.Usage.ContextTokens())
+				return err
+			},
+		})
+		if err != nil && !(ctx.Err() != nil && errors.Is(err, ctx.Err())) {
+			yield(nil, err)
 		}
+
 	}
 }
 

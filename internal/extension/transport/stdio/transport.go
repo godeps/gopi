@@ -651,23 +651,29 @@ func (t *Transport) toolRPCTimeout(name string) time.Duration {
 
 // CallTool invokes a registered tool.
 func (t *Transport) CallTool(ctx context.Context, name string, args json.RawMessage) (ext.ToolResult, error) {
-	body := pxb.EncodeToolInvoke(pxb.ToolInvoke{Name: name, Args: args})
-	f, err := t.rpcWait(ctx, pxb.TypeToolInvoke, body, pxb.TypeToolResult, t.toolRPCTimeout(name))
+	tr, err := t.CallToolReceipt(ctx, name, args)
 	if err != nil {
 		return ext.ToolResult{}, err
 	}
-	tr, err := pxb.DecodeToolResult(f.Body)
-	if err != nil {
-		return ext.ToolResult{}, err
-	}
+	res := ext.ToolResult{Content: tr.Content, Detail: tr.Detail, Output: tr.Output, Expanded: tr.Expanded}
 	if tr.IsError {
 		if tr.Error == "" {
 			tr.Error = tr.Content
 		}
-		res := ext.ToolResult{Content: tr.Content, Detail: tr.Detail, Output: tr.Output, Expanded: tr.Expanded}
 		return res, errors.New(tr.Error)
 	}
-	return ext.ToolResult{Content: tr.Content, Detail: tr.Detail, Output: tr.Output, Expanded: tr.Expanded}, nil
+	return res, nil
+}
+
+// CallToolReceipt distinguishes an acknowledged extension failure from an
+// uncertain transport error. Only the former can settle an effect receipt.
+func (t *Transport) CallToolReceipt(ctx context.Context, name string, args json.RawMessage) (pxb.ToolResultMsg, error) {
+	body := pxb.EncodeToolInvoke(pxb.ToolInvoke{Name: name, Args: args})
+	f, err := t.rpcWait(ctx, pxb.TypeToolInvoke, body, pxb.TypeToolResult, t.toolRPCTimeout(name))
+	if err != nil {
+		return pxb.ToolResultMsg{}, err
+	}
+	return pxb.DecodeToolResult(f.Body)
 }
 
 // CallToolDetail asks the extension for a one-line TUI detail for raw args.

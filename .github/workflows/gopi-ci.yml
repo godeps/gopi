@@ -13,7 +13,7 @@ jobs:
         with:
           go-version-file: go.mod
       - run: go test -count=1 -timeout=5m ./...
-      - run: go test -race ./ ./ai ./agent ./durable ./task ./session ./conversation ./subagent ./tools ./tools/workspace ./skills ./mcp ./extension ./codemode ./telemetry ./scheduler/temporal ./cmd/gopi ./conformance
+      - run: go test -race ./ ./ai ./agent ./durable ./task ./session ./conversation ./subagent ./tools ./tools/workspace ./skills ./mcp ./extension ./codemode ./telemetry ./scheduler/temporal ./cmd/gopi ./conformance ./internal/turnloop
       - run: CGO_ENABLED=0 go build ./ ./examples/sdk ./cmd/gopi
       - run: go run ./examples/sdk
   public-sdk-platforms:
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - run: go test -count=1 -timeout=5m ./ ./ai ./agent ./durable ./task ./session ./conversation ./subagent ./tools ./tools/workspace ./skills ./mcp ./extension ./codemode ./telemetry ./scheduler/temporal ./cmd/gopi ./conformance
+      - run: go test -count=1 -timeout=5m ./ ./ai ./agent ./durable ./task ./session ./conversation ./subagent ./tools ./tools/workspace ./skills ./mcp ./extension ./codemode ./telemetry ./scheduler/temporal ./cmd/gopi ./conformance ./internal/turnloop
       - run: go build ./ ./examples/sdk ./cmd/gopi
   upstream-parity:
     runs-on: ubuntu-latest

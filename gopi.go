@@ -14,6 +14,7 @@ import (
 
 	"github.com/godeps/gopi/ai"
 	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/turnloop"
 )
 
 type Message = core.Message
@@ -213,91 +214,90 @@ func (r *Runner) RunDetailed(ctx context.Context, req Request, cp Checkpoints) (
 		}
 		names[t.Name] = true
 	}
-	remaining := r.cfg.MaxTools
-	for step := 0; step < r.cfg.MaxSteps; step++ {
-		if err := ctx.Err(); err != nil {
-			return result, err
-		}
-		if sp, ok := cp.(SteeringProvider); ok && step > 0 {
-			messages, err := sp.Steering(ctx, step)
-			if err != nil {
-				return result, err
+	err = turnloop.Run(ctx, turnloop.Limits{Models: r.cfg.MaxSteps, Tools: r.cfg.MaxTools}, turnloop.Driver{
+		Model: func(ctx context.Context, step int) (Message, bool, error) {
+			if sp, ok := cp.(SteeringProvider); ok && step > 0 {
+				messages, err := sp.Steering(ctx, step)
+				if err != nil {
+					return Message{}, false, err
+				}
+				if msg := FormatSteering(messages); msg != "" {
+					m := Message{Role: RoleUser, Content: msg}
+					req.History = append(req.History, m)
+					result.Messages = append(result.Messages, m)
+					r.emit(Event{Kind: SteeringObserved, Step: step, Index: -1})
+				}
 			}
-			if msg := FormatSteering(messages); msg != "" {
-				m := Message{Role: RoleUser, Content: msg}
+			raw, err := json.Marshal(req)
+			if err != nil {
+				return Message{}, false, err
+			}
+			attempted := false
+			modelStart := time.Now()
+			saved, err := cp.Model(ctx, step, raw, func(ctx context.Context) (ModelStep, error) { attempted = true; return r.generate(ctx, req) })
+			if err != nil {
+				return Message{}, false, err
+			}
+			if err = saved.Validate(); err != nil {
+				return Message{}, false, err
+			}
+			var msg Message
+			if err = json.Unmarshal(saved.Response, &msg); err != nil {
+				return Message{}, false, err
+			}
+			result.Messages = append(result.Messages, msg)
+			result.ModelSteps++
+			result.Usage.add(msg.Usage)
+			r.emit(Event{Kind: ModelObserved, Step: step, Index: -1, Attempted: attempted, Usage: result.Usage, Duration: time.Since(modelStart), StepUsage: msg.Usage})
+			return msg, false, nil
+		},
+		Finish: func(_ context.Context, _ int, msg Message) error {
+			result.Final = &msg
+			return nil
+		},
+		Tools: func(ctx context.Context, step int, msg Message) (bool, error) {
+			req.History = append(req.History, msg)
+			var parallel []ToolResult
+			if batch, ok := cp.(ParallelToolCheckpoints); ok && len(msg.ToolCalls) > 1 {
+				receipts, applied, e := batch.TryParallelTools(ctx, step, len(msg.ToolCalls))
+				if e != nil {
+					return false, e
+				}
+				if applied {
+					if len(receipts) != len(msg.ToolCalls) {
+						return false, errors.New("invalid parallel tool receipt count")
+					}
+					parallel = receipts
+				}
+			}
+			for i, call := range msg.ToolCalls {
+				var receipt ToolResult
+				toolStart := time.Now()
+				if parallel != nil {
+					receipt = parallel[i]
+				} else {
+					var e error
+					receipt, e = cp.Tool(ctx, step, i)
+					if e != nil {
+						return false, e
+					}
+				}
+				content := receipt.Content
+				if receipt.Failed {
+					content = "host declined or could not complete the action"
+				}
+				m := Message{Role: RoleTool, ToolCallID: call.ID, Content: content}
 				req.History = append(req.History, m)
 				result.Messages = append(result.Messages, m)
-				r.emit(Event{Kind: SteeringObserved, Step: step, Index: -1})
-			}
-		}
-		raw, err := json.Marshal(req)
-		if err != nil {
-			return result, err
-		}
-		attempted := false
-		modelStart := time.Now()
-		saved, err := cp.Model(ctx, step, raw, func(ctx context.Context) (ModelStep, error) { attempted = true; return r.generate(ctx, req) })
-		if err != nil {
-			return result, err
-		}
-		if err = saved.Validate(); err != nil {
-			return result, err
-		}
-		var msg Message
-		if err = json.Unmarshal(saved.Response, &msg); err != nil {
-			return result, err
-		}
-		result.Messages = append(result.Messages, msg)
-		result.ModelSteps++
-		result.Usage.add(msg.Usage)
-		r.emit(Event{Kind: ModelObserved, Step: step, Index: -1, Attempted: attempted, Usage: result.Usage, Duration: time.Since(modelStart), StepUsage: msg.Usage})
-		if len(msg.ToolCalls) == 0 {
-			result.Final = &msg
-			return result, nil
-		}
-		if len(msg.ToolCalls) > remaining {
-			return result, errors.New("tool budget exhausted")
-		}
-		remaining -= len(msg.ToolCalls)
-		req.History = append(req.History, msg)
-		var parallel []ToolResult
-		if batch, ok := cp.(ParallelToolCheckpoints); ok && len(msg.ToolCalls) > 1 {
-			receipts, applied, e := batch.TryParallelTools(ctx, step, len(msg.ToolCalls))
-			if e != nil {
-				return result, e
-			}
-			if applied {
-				if len(receipts) != len(msg.ToolCalls) {
-					return result, errors.New("invalid parallel tool receipt count")
+				result.ToolSteps++
+				var duration time.Duration
+				if parallel == nil {
+					duration = time.Since(toolStart)
 				}
-				parallel = receipts
+				r.emit(Event{Kind: ToolObserved, Step: step, Index: i, Tool: call.Function.Name, Failed: receipt.Failed, Duration: duration})
 			}
-		}
-		for i, call := range msg.ToolCalls {
-			var receipt ToolResult
-			toolStart := time.Now()
-			if parallel != nil {
-				receipt = parallel[i]
-			} else {
-				receipt, err = cp.Tool(ctx, step, i)
-				if err != nil {
-					return result, err
-				}
-			}
-			content := receipt.Content
-			if receipt.Failed {
-				content = "host declined or could not complete the action"
-			}
-			m := Message{Role: RoleTool, ToolCallID: call.ID, Content: content}
-			req.History = append(req.History, m)
-			result.Messages = append(result.Messages, m)
-			result.ToolSteps++
-			var duration time.Duration
-			if parallel == nil {
-				duration = time.Since(toolStart)
-			}
-			r.emit(Event{Kind: ToolObserved, Step: step, Index: i, Tool: call.Function.Name, Failed: receipt.Failed, Duration: duration})
-		}
-	}
-	return result, errors.New("model step budget exhausted")
+			return false, nil
+		},
+	})
+	return result, err
 }
