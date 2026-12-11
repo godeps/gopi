@@ -44,3 +44,26 @@ invoice completeness or unbounded real-model quality is claimed. These
 remain open under #1, not silently reclassified as passed. The new native
 SQL CLI and import are the supported v1 migration path. Actual provider
 invoice data must be independently supplied/verified by the host.
+
+
+## Final release verification
+
+- PR #10 merged at 85185e5434d14a543654e1e8af80a1ba1e7aaf58.
+  The tested branch code commit 45714698b711f805e237c94003b0303b92164e40
+  has the identical tree. Manual CI 48748757459 passed all four jobs:
+  Linux full suite/Race/CGO-disabled build/example, native macOS,
+  native Windows, and upstream Pi/QuickJS.
+- The initial local full suite encountered public checksum service
+  timeouts during generated extension module builds. The fixture now
+  seeds the committed go.sum without disabling verification. The
+  extension/agent targeted rerun passed. A subsequent full local
+  execution request was blocked by the execution tool; the final
+  exact-code remote full suite and all other CI jobs passed.
+- GitHub Release and annotated v1.0.0 tag published. An independent
+  module downloaded v1.0.0 (no local replace) with module checksum
+  h1:MQmCDmou80GMYmDlxihjNQZs0hN+k0IKFIbfMP8nqqY=.
+  A database created with the published rc.2 module recovered its
+  checkpoint and original history with the published v1 module;
+  zero additional provider requests.
+- Hobby's existing deployment remains on the validated rc.2 module.
+  No v1 application redeployment is asserted in this release.
