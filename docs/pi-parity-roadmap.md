@@ -79,3 +79,20 @@ Remaining v1.0 release gates:
   is useful but is not live-model quality evidence.
 
 The release is deliberately not tagged v1.0.0 until these gates are verified.
+
+
+## v1.0.0-rc.1: runtime candidate
+
+Delivered in this increment: explicit model Source and authorized PXB model,
+command and event APIs; interactive persistent CLI and scoped coding tools;
+real QuickJS sandbox adapter and durable script call/output replay; persisted
+cancellation barrier; summary attempt ledger and external billing receipts;
+six executable common traces against actual pinned TypeScript Pi v1.9.1.
+See [candidate acceptance](sdk-v1-rc1-acceptance.md).
+
+Final v1.0 is not equivalent to this candidate. The broader upstream
+test suite, legacy TUI and full extension/interception compatibility,
+native Windows/macOS runtime acceptance, production/provider quality and
+billing reconciliation, and Hobby controlled deployment remain gates
+until evidenced. Do not treat the optional external JavaScript adapter
+as a native JavaScript interpreter or claim arbitrary VM-state replay.

@@ -719,16 +719,20 @@ func (t *Transport) Intercept(ctx context.Context, req pxb.InterceptReq) (pxb.In
 
 // Emit sends a fire-and-forget event when subscribed.
 func (t *Transport) Emit(ev pxb.EventNotify) {
-	if t.closed.Load() {
-		return
-	}
-	if _, ok := t.events[ev.Event]; !ok {
-		return
-	}
-	body := pxb.EncodeEventNotify(ev)
-	if err := t.write(context.Background(), pxb.TypeEvent, 0, 0, body); err != nil {
+	if err := t.EmitContext(context.Background(), ev); err != nil {
 		debuglog.Logf("extension %q: emit: %v", t.Manifest.Name, err)
 	}
+}
+
+// EmitContext sends a subscribed event with the caller's cancellation budget.
+func (t *Transport) EmitContext(ctx context.Context, ev pxb.EventNotify) error {
+	if t.closed.Load() {
+		return errors.New("extension: process closed")
+	}
+	if _, ok := t.events[ev.Event]; !ok {
+		return nil
+	}
+	return t.write(ctx, pxb.TypeEvent, 0, 0, pxb.EncodeEventNotify(ev))
 }
 
 // PushSessionMeta sends cwd/session identity to the child.
