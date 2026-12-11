@@ -7,6 +7,7 @@ import (
 	"context"
 
 	"github.com/godeps/gopi"
+	"github.com/godeps/gopi/ai"
 	"github.com/godeps/gopi/durable"
 )
 
@@ -66,4 +67,11 @@ func (c *Conversation) ApplyCompaction(ctx context.Context, spec durable.Context
 }
 func (c *Conversation) SwitchModel(ctx context.Context, spec durable.ModelSwitch) (durable.ContextChange, error) {
 	return c.store.SwitchConversationModel(ctx, c.id, spec)
+}
+
+// CompactDurable uses a pinned summary model binding and a pre-dispatch
+// ledger. The reconciler may recover a previously claimed response but
+// must not blindly make another provider request.
+func (c *Conversation) CompactDurable(ctx context.Context, spec durable.CompactionSpec, model ai.Compactor, reconcile durable.CompactionReconciler) (durable.ContextChange, error) {
+	return c.store.GenerateCompaction(ctx, c.id, spec, model, reconcile)
 }

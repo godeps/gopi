@@ -333,6 +333,11 @@ func (s *Store) FinishTask(ctx context.Context, l Lease, state TaskState, result
 		if e := s.fence(ctx, tx, l); e != nil {
 			return e
 		}
+		if state == Succeeded {
+			if e := s.checkCancellation(ctx, tx, l.TaskID); e != nil {
+				return e
+			}
+		}
 		if state != Blocked {
 			if e := s.ensureSettled(ctx, tx, l.TaskID, state == Succeeded); e != nil {
 				return e
@@ -390,6 +395,9 @@ func (s *Store) SleepTask(ctx context.Context, l Lease, until time.Time) (bool, 
 	elapsed := false
 	err := s.taskTx(ctx, func(tx *sql.Tx) error {
 		if e := s.fence(ctx, tx, l); e != nil {
+			return e
+		}
+		if e := s.checkCancellation(ctx, tx, l.TaskID); e != nil {
 			return e
 		}
 		if e := s.ensureSettled(ctx, tx, l.TaskID, false); e != nil {
@@ -475,6 +483,9 @@ func (s *Store) ReceiveSignal(ctx context.Context, l Lease, readKey, name string
 	}
 	err = s.taskTx(ctx, func(tx *sql.Tx) error {
 		if e := s.fence(ctx, tx, l); e != nil {
+			return e
+		}
+		if e := s.checkCancellation(ctx, tx, l.TaskID); e != nil {
 			return e
 		}
 		var oldName, raw, id string
@@ -583,6 +594,9 @@ func (s *Store) WaitChild(ctx context.Context, l Lease, childID string) (child T
 	}
 	err = s.taskTx(ctx, func(tx *sql.Tx) error {
 		if e := s.fence(ctx, tx, l); e != nil {
+			return e
+		}
+		if e := s.checkCancellation(ctx, tx, l.TaskID); e != nil {
 			return e
 		}
 		var e error
