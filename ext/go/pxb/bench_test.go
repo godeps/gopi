@@ -3,7 +3,7 @@ package pxb_test
 import (
 	"testing"
 
-	"github.com/pulseaiclub/phi/ext/go/pxb"
+	"github.com/godeps/gopi/ext/go/pxb"
 )
 
 var (

@@ -202,7 +202,7 @@ func (t *stdioTransport) ensureStarted() error {
 // call's.
 func readResponse(stdout *bufio.Reader, stdin io.Writer, id int64) (jsonRPCResponse, error) {
 	for {
-		line, err := stdout.ReadBytes('\n')
+		line, err := readBoundedLine(stdout)
 		if err != nil {
 			return jsonRPCResponse{}, err
 		}
@@ -323,4 +323,20 @@ func (t *stdioTransport) requestDeadline(ctx context.Context) time.Duration {
 		}
 	}
 	return deadline
+}
+
+// readBoundedLine avoids unbounded memory consumption from a broken peer.
+func readBoundedLine(r *bufio.Reader) ([]byte, error) {
+	const max = 16 << 20
+	var out []byte
+	for {
+		part, e := r.ReadSlice('\n')
+		if len(out)+len(part) > max {
+			return nil, errors.New("MCP frame exceeds limit")
+		}
+		out = append(out, part...)
+		if !errors.Is(e, bufio.ErrBufferFull) {
+			return out, e
+		}
+	}
 }

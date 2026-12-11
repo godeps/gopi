@@ -47,6 +47,7 @@ type Options struct {
 	// The executor must still authorize each invocation.
 	ParallelRead func(context.Context, ToolRef, gopi.ToolIntent) (bool, error)
 	MaxParallel  int
+	Delegation   *DelegationPolicy
 }
 type Run struct {
 	s     *Store
@@ -68,7 +69,7 @@ func New(ctx context.Context, db *sql.DB, dialect string) (*Store, error) {
 		return nil, errors.New("gopi: SQL database and sqlite/postgres dialect required")
 	}
 	s := &Store{db: db, postgres: dialect == "postgres"}
-	for _, stmt := range strings.Split(schema+taskSchema+conversationSchema, ";") {
+	for _, stmt := range strings.Split(schema+taskSchema+conversationSchema+contextSchema, ";") {
 		if strings.TrimSpace(stmt) != "" {
 			if _, err := db.ExecContext(ctx, stmt); err != nil {
 				return nil, err
@@ -273,6 +274,7 @@ func (r *Run) tool(ctx context.Context, step, index int, parallel bool) (gopi.To
 	var in gopi.ToolIntent
 	var state, raw, saved, operationID, modelRaw string
 	claimed := false
+	delegate := false
 	if step < 0 || index < 0 {
 		return result, ErrChanged
 	}
@@ -314,6 +316,13 @@ func (r *Run) tool(ctx context.Context, step, index int, parallel bool) (gopi.To
 		if pending != 0 {
 			return ErrOrder
 		}
+		if r.opts.Delegation != nil && isDelegation(in.Name) {
+			if parallel {
+				return ErrChanged
+			}
+			delegate = true
+			return nil
+		}
 		if r.opts.Execute == nil {
 			return errors.New("gopi: no authorized executor")
 		}
@@ -327,6 +336,9 @@ func (r *Run) tool(ctx context.Context, step, index int, parallel bool) (gopi.To
 	if state == "done" {
 		err = json.Unmarshal([]byte(saved), &result)
 		return result, err
+	}
+	if delegate {
+		return r.delegation(ctx, step, index, in)
 	}
 	ref := r.ref(step, index)
 	if claimed {

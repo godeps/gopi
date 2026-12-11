@@ -53,11 +53,25 @@ func SubmitAgent(ctx context.Context, s *durable.Store, spec durable.TaskSpec, r
 // uncertain model/tool results enter Blocked and require explicit resumption.
 // Terminal status and the result are committed atomically after checkpoints.
 func (w *Worker) RunOnce(ctx context.Context) (out Outcome, err error) {
-	s := w.cfg.Store
-	t, lease, err := s.ClaimTask(ctx, w.cfg.WorkerID, w.cfg.Version, w.cfg.LeaseTTL)
+	t, lease, err := w.cfg.Store.ClaimTask(ctx, w.cfg.WorkerID, w.cfg.Version, w.cfg.LeaseTTL)
 	if err != nil {
 		return out, err
 	}
+	return w.runClaimed(ctx, t, lease)
+}
+
+// RunTask advances only one exact versioned task. SQL remains the sole lease
+// and effect authority even when an external workflow schedules this method.
+func (w *Worker) RunTask(ctx context.Context, id string) (Outcome, error) {
+	t, l, err := w.cfg.Store.ClaimTaskID(ctx, id, w.cfg.WorkerID, w.cfg.Version, w.cfg.LeaseTTL)
+	if err != nil {
+		return Outcome{}, err
+	}
+	return w.runClaimed(ctx, t, l)
+}
+func (w *Worker) Version() string { return w.cfg.Version }
+func (w *Worker) runClaimed(ctx context.Context, t durable.Task, lease durable.Lease) (out Outcome, err error) {
+	s := w.cfg.Store
 	out.TaskID = t.ID
 	out.State = durable.Running
 	runCtx, cancel := context.WithCancelCause(ctx)
@@ -114,6 +128,10 @@ func (w *Worker) RunOnce(ctx context.Context) (out Outcome, err error) {
 		}
 		out.Result, err = runner.RunDetailed(runCtx, req, cp)
 	}()
+	if err == gopi.ErrSuspended {
+		out.State = durable.Waiting
+		return out, nil
+	}
 	if cause := context.Cause(runCtx); cause != nil {
 		return out, errors.Join(err, cause)
 	}

@@ -34,8 +34,8 @@ import (
 	"path/filepath"
 	"strconv"%s
 
-	"github.com/pulseaiclub/phi/ext/go"
-	"github.com/pulseaiclub/phi/ext/go/phi"
+	"github.com/godeps/gopi/ext/go"
+	"github.com/godeps/gopi/ext/go/phi"
 )
 
 func main() {

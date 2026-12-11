@@ -3,7 +3,7 @@ package controller
 import (
 	"time"
 
-	ext "github.com/pulseaiclub/phi/ext/go"
+	ext "github.com/godeps/gopi/ext/go"
 	"github.com/godeps/gopi/internal/components/toast"
 	"github.com/godeps/gopi/internal/extension/core"
 	"github.com/godeps/gopi/internal/job"

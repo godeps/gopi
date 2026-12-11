@@ -15,13 +15,17 @@ import (
 	"github.com/godeps/gopi"
 	"github.com/godeps/gopi/agent"
 	"github.com/godeps/gopi/ai"
+	"github.com/godeps/gopi/codemode"
 	"github.com/godeps/gopi/conversation"
 	"github.com/godeps/gopi/durable"
+	"github.com/godeps/gopi/extension"
 	"github.com/godeps/gopi/mcp"
+	"github.com/godeps/gopi/scheduler/temporal"
 	"github.com/godeps/gopi/session"
 	"github.com/godeps/gopi/skills"
 	"github.com/godeps/gopi/subagent"
 	"github.com/godeps/gopi/task"
+	"github.com/godeps/gopi/telemetry"
 	"github.com/godeps/gopi/tools"
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"net/http"
@@ -36,6 +40,11 @@ var (
 	_ = conversation.New
 	_ = subagent.New
 	_ = mcp.NewHTTP
+	_ = mcp.NewStdio
+	_ = extension.AttachPXB
+	_ = codemode.Run
+	_ = temporal.Register
+	_ = telemetry.Cost
 	_ = session.New
 	_ = skills.Load
 	_ = task.New
@@ -308,4 +317,23 @@ func TestPostgresConversationOrdering(t *testing.T) {
 	if e != nil || len(st.Context.History) != 12 || st.ActiveTask != "" || calls.Load() != 6 {
 		t.Fatalf("state %v %v", st, e)
 	}
+	change, e := b.CompactConversation(ctx, c.ID(), durable.ContextCompaction{ID: "compact-1", Expected: durable.ContextDigest(st), Cut: 2, Summary: "first completed turn"})
+	if e != nil || change.Revision != 1 {
+		t.Fatalf("compaction %v %v", change, e)
+	}
+	if _, e = a.SwitchConversationModel(ctx, c.ID(), durable.ModelSwitch{ID: "stale", Expected: durable.ContextDigest(st), Binding: "new", Version: "v2"}); !errors.Is(e, durable.ErrChanged) {
+		t.Fatalf("stale context %v", e)
+	}
+	st, e = a.GetConversation(ctx, c.ID())
+	if e != nil {
+		t.Fatal(e)
+	}
+	if _, e = b.SwitchConversationModel(ctx, c.ID(), durable.ModelSwitch{ID: "switch-1", Expected: durable.ContextDigest(st), Binding: "new", Version: "v2"}); e != nil {
+		t.Fatal(e)
+	}
+	full, e := a.ConversationHistory(ctx, c.ID())
+	if e != nil || len(full) != 12 {
+		t.Fatalf("original transcript %d %v", len(full), e)
+	}
+
 }

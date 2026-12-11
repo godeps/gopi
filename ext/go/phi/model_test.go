@@ -12,8 +12,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	ext "github.com/pulseaiclub/phi/ext/go"
-	"github.com/pulseaiclub/phi/ext/go/pxb"
+	ext "github.com/godeps/gopi/ext/go"
+	"github.com/godeps/gopi/ext/go/pxb"
 )
 
 // lockedBuffer lets the model-stream goroutine and the test read frames

@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/ext/go/pxb"
+	"github.com/godeps/gopi/ext/go/pxb"
 )
 
 // roundTrip encodes a message with every field set, decodes it, and requires the

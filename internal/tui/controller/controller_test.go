@@ -18,7 +18,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	ext "github.com/pulseaiclub/phi/ext/go"
+	ext "github.com/godeps/gopi/ext/go"
 	"github.com/godeps/gopi/internal/agent"
 	"github.com/godeps/gopi/internal/components/toast"
 	"github.com/godeps/gopi/internal/core"
@@ -696,8 +696,8 @@ import (
 	"fmt"
 	"os"
 
-	ext "github.com/pulseaiclub/phi/ext/go"
-	"github.com/pulseaiclub/phi/ext/go/phi"
+	ext "github.com/godeps/gopi/ext/go"
+	"github.com/godeps/gopi/ext/go/phi"
 )
 
 func record(kind string) {

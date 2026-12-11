@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"iter"
 
-	ext "github.com/pulseaiclub/phi/ext/go"
-	"github.com/pulseaiclub/phi/ext/go/pxb"
+	ext "github.com/godeps/gopi/ext/go"
+	"github.com/godeps/gopi/ext/go/pxb"
 	"github.com/godeps/gopi/internal/extension/loader"
 )
 

@@ -24,9 +24,9 @@ func Materialize(ctx context.Context, dir, name, version, mainGo string) error {
 		return err
 	}
 	mod := fmt.Sprintf(
-		"module %s\n\ngo 1.26\n\nrequire github.com/pulseaiclub/phi/ext/go v0.0.0\n\nreplace github.com/pulseaiclub/phi/ext/go => %s\n",
+		"module %s\n\ngo 1.26.3\n\nrequire github.com/godeps/gopi v0.0.0\n\nreplace github.com/godeps/gopi => %s\n",
 		name,
-		filepath.ToSlash(filepath.Join(phiRoot, "ext", "go")),
+		filepath.ToSlash(phiRoot),
 	)
 	//nolint:gosec // G306: throwaway generated test module files
 	if err := os.WriteFile(

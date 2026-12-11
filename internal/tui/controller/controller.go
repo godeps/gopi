@@ -13,7 +13,7 @@ import (
 	"github.com/godeps/gopi/internal/extension"
 	"github.com/godeps/gopi/internal/extension/loader"
 
-	ext "github.com/pulseaiclub/phi/ext/go"
+	ext "github.com/godeps/gopi/ext/go"
 	"github.com/godeps/gopi/internal/agent"
 	"github.com/godeps/gopi/internal/components/toast"
 	coretypes "github.com/godeps/gopi/internal/core"

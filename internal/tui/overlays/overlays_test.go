@@ -10,7 +10,7 @@ import (
 
 	"github.com/pulseaiclub/xui"
 
-	ext "github.com/pulseaiclub/phi/ext/go"
+	ext "github.com/godeps/gopi/ext/go"
 )
 
 func testOverlays(activity *controller.ActivityHandler) *Overlays {

@@ -113,7 +113,7 @@ func TestTaskExpiredLeaseFencesCheckpointsAndReconciles(t *testing.T) {
 	defer db.Close()
 	_, err = s.SubmitTask(ctx, taskSpec("job", ""))
 	require.NoError(t, err)
-	_, first, err := s.ClaimTask(ctx, "old", "v1", 100*time.Millisecond)
+	_, first, err := s.ClaimTask(ctx, "old", "v1", 30*time.Second)
 	require.NoError(t, err)
 	var dispatch atomic.Int32
 	opts := Options{Binding: "fixture-binding", Execute: func(context.Context, ToolRef, gopi.ToolIntent) (gopi.ToolResult, error) {
@@ -134,15 +134,12 @@ func TestTaskExpiredLeaseFencesCheckpointsAndReconciles(t *testing.T) {
 	require.ErrorIs(t, err, ErrUnknown)
 	require.EqualValues(t, 1, dispatch.Load())
 	require.ErrorIs(t, s.FinishTask(ctx, first, Succeeded, nil), ErrUnknown)
-	var second Lease
-	require.Eventually(t, func() bool {
-		_, l, e := s.ClaimTask(ctx, "new", "v1", 2*time.Second)
-		if e == nil {
-			second = l
-			return true
-		}
-		return false
-	}, 2*time.Second, 10*time.Millisecond)
+	// Inject the expiry only after the uncertain tool dispatch has settled
+	// into its pending receipt state. Avoid scheduling-sensitive short TTLs.
+	_, err = db.ExecContext(ctx, "UPDATE gopi_tasks SET lease_until=0 WHERE id=?", first.TaskID)
+	require.NoError(t, err)
+	_, second, err := s.ClaimTask(ctx, "new", "v1", 30*time.Second)
+	require.NoError(t, err)
 	require.ErrorIs(t, s.RenewTask(ctx, first, time.Second), ErrLeaseLost)
 	_, err = r.Tool(ctx, 0, 0)
 	require.ErrorIs(t, err, ErrLeaseLost)

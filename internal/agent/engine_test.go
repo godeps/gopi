@@ -17,7 +17,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	ext "github.com/pulseaiclub/phi/ext/go"
+	ext "github.com/godeps/gopi/ext/go"
 	"github.com/godeps/gopi/internal/core"
 	extcore "github.com/godeps/gopi/internal/extension/core"
 	"github.com/godeps/gopi/internal/job"
@@ -1155,8 +1155,8 @@ func TestRuntimeToolsAddExtensionTools(t *testing.T) {
 import (
   "context"
   "encoding/json"
-  "github.com/pulseaiclub/phi/ext/go"
-  "github.com/pulseaiclub/phi/ext/go/phi"
+  "github.com/godeps/gopi/ext/go"
+  "github.com/godeps/gopi/ext/go/phi"
 )
 func main() {
   m := phi.New("greet", "0.0.1")

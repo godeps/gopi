@@ -5,7 +5,7 @@ import (
 	"errors"
 	"iter"
 
-	"github.com/pulseaiclub/phi/ext/go/pxb"
+	"github.com/godeps/gopi/ext/go/pxb"
 	"github.com/godeps/gopi/internal/agent/prompt"
 	"github.com/godeps/gopi/internal/core"
 	"github.com/godeps/gopi/internal/extension"

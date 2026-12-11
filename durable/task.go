@@ -203,6 +203,19 @@ func (s *Store) Children(ctx context.Context, parent string) ([]Task, error) {
 }
 func validTTL(ttl time.Duration) bool { return ttl >= time.Millisecond && ttl <= 24*time.Hour }
 func (s *Store) ClaimTask(ctx context.Context, worker, version string, ttl time.Duration) (Task, Lease, error) {
+	return s.claimTask(ctx, "", worker, version, ttl)
+}
+
+// ClaimTaskID claims only the specified task, for external schedulers.
+func (s *Store) ClaimTaskID(ctx context.Context, id, worker, version string, ttl time.Duration) (Task, Lease, error) {
+	if id == "" {
+		return Task{}, Lease{}, ErrChanged
+	}
+	return s.claimTask(ctx, id, worker, version, ttl)
+}
+
+func (s *Store) claimTask(ctx context.Context, id, worker, version string, ttl time.Duration) (Task, Lease, error) {
+
 	var out Task
 	var lease Lease
 	if worker == "" || version == "" || !validTTL(ttl) {
@@ -215,7 +228,12 @@ func (s *Store) ClaimTask(ctx context.Context, worker, version string, ttl time.
 		}
 		eligible := "(state='queued' OR (state='sleeping' AND wake_at<=?) OR (state='running' AND lease_until<=?))"
 		q := "UPDATE gopi_tasks SET state='running',worker=?,epoch=epoch+1,lease_until=?,wake_at=0,wait_name='',updated=? WHERE id=(SELECT id FROM gopi_tasks WHERE version=? AND " + eligible + " ORDER BY created,id LIMIT 1) AND version=? AND " + eligible + " RETURNING " + taskFields
-		out, e = scanTask(tx.QueryRowContext(ctx, s.q(q), worker, now+ttl.Milliseconds(), now, version, now, now, version, now, now))
+		args := []any{worker, now + ttl.Milliseconds(), now, version, now, now, version, now, now}
+		if id != "" {
+			q = "UPDATE gopi_tasks SET state='running',worker=?,epoch=epoch+1,lease_until=?,wake_at=0,wait_name='',updated=? WHERE id=? AND version=? AND " + eligible + " RETURNING " + taskFields
+			args = []any{worker, now + ttl.Milliseconds(), now, id, version, now, now}
+		}
+		out, e = scanTask(tx.QueryRowContext(ctx, s.q(q), args...))
 		if errors.Is(e, sql.ErrNoRows) {
 			return ErrNoTask
 		}
