@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"io"
 
-	ext "github.com/pulseaiclub/phi/ext/go"
+	ext "github.com/godeps/gopi/ext/go"
 )
 
 // MinLevel drops toasts less severe than min. Severity says nothing about

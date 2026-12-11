@@ -186,13 +186,16 @@ func (r *Runner) RunDetailed(ctx context.Context, req Request, cp Checkpoints) (
 	}
 	ctx, cancel := context.WithTimeout(ctx, r.cfg.Timeout)
 	defer cancel()
+	runStart := time.Now()
 	r.emit(Event{Kind: RunStarted, Step: -1, Index: -1})
 	defer func() {
 		kind := RunCompleted
-		if err != nil {
+		if errors.Is(err, ErrSuspended) {
+			kind = RunSuspended
+		} else if err != nil {
 			kind = RunFailed
 		}
-		r.emit(Event{Kind: kind, Step: result.ModelSteps - 1, Index: -1, Failed: err != nil, Usage: result.Usage})
+		r.emit(Event{Kind: kind, Step: result.ModelSteps - 1, Index: -1, Failed: err != nil && !errors.Is(err, ErrSuspended), Usage: result.Usage, Duration: time.Since(runStart)})
 	}()
 	req.History = append([]Message(nil), req.History...)
 	names := map[string]bool{}
@@ -224,6 +227,7 @@ func (r *Runner) RunDetailed(ctx context.Context, req Request, cp Checkpoints) (
 			return result, err
 		}
 		attempted := false
+		modelStart := time.Now()
 		saved, err := cp.Model(ctx, step, raw, func(ctx context.Context) (ModelStep, error) { attempted = true; return r.generate(ctx, req) })
 		if err != nil {
 			return result, err
@@ -238,7 +242,7 @@ func (r *Runner) RunDetailed(ctx context.Context, req Request, cp Checkpoints) (
 		result.Messages = append(result.Messages, msg)
 		result.ModelSteps++
 		result.Usage.add(msg.Usage)
-		r.emit(Event{Kind: ModelObserved, Step: step, Index: -1, Attempted: attempted, Usage: result.Usage})
+		r.emit(Event{Kind: ModelObserved, Step: step, Index: -1, Attempted: attempted, Usage: result.Usage, Duration: time.Since(modelStart), StepUsage: msg.Usage})
 		if len(msg.ToolCalls) == 0 {
 			result.Final = &msg
 			return result, nil
@@ -263,6 +267,7 @@ func (r *Runner) RunDetailed(ctx context.Context, req Request, cp Checkpoints) (
 		}
 		for i, call := range msg.ToolCalls {
 			var receipt ToolResult
+			toolStart := time.Now()
 			if parallel != nil {
 				receipt = parallel[i]
 			} else {
@@ -279,7 +284,11 @@ func (r *Runner) RunDetailed(ctx context.Context, req Request, cp Checkpoints) (
 			req.History = append(req.History, m)
 			result.Messages = append(result.Messages, m)
 			result.ToolSteps++
-			r.emit(Event{Kind: ToolObserved, Step: step, Index: i, Tool: call.Function.Name, Failed: receipt.Failed})
+			var duration time.Duration
+			if parallel == nil {
+				duration = time.Since(toolStart)
+			}
+			r.emit(Event{Kind: ToolObserved, Step: step, Index: i, Tool: call.Function.Name, Failed: receipt.Failed, Duration: duration})
 		}
 	}
 	return result, errors.New("model step budget exhausted")

@@ -15,7 +15,7 @@
 // to several. ext.NopUI is the drop-everything leaf for hosts with no surface.
 package ui
 
-import ext "github.com/pulseaiclub/phi/ext/go"
+import ext "github.com/godeps/gopi/ext/go"
 
 // Funcs adapts functions to ext.UI. A nil function degrades instead of
 // panicking — toasts and status updates are dropped, a confirm is refused — the

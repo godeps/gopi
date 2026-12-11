@@ -55,3 +55,15 @@ func (c *Conversation) Resume(ctx context.Context) error {
 func (c *Conversation) CancelPending(ctx context.Context, inputID string) error {
 	return c.store.CancelConversationInput(ctx, c.id, inputID)
 }
+
+// History returns original successful messages, rather than the current
+// potentially compacted model context.
+func (c *Conversation) History(ctx context.Context) ([]gopi.Message, error) {
+	return c.store.ConversationHistory(ctx, c.id)
+}
+func (c *Conversation) ApplyCompaction(ctx context.Context, spec durable.ContextCompaction) (durable.ContextChange, error) {
+	return c.store.CompactConversation(ctx, c.id, spec)
+}
+func (c *Conversation) SwitchModel(ctx context.Context, spec durable.ModelSwitch) (durable.ContextChange, error) {
+	return c.store.SwitchConversationModel(ctx, c.id, spec)
+}

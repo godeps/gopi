@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/ext/go/pxb"
+	"github.com/godeps/gopi/ext/go/pxb"
 )
 
 // TestWriteGoldenFixtures regenerates ext/go/pxb/testdata/*.bin for TS interop.

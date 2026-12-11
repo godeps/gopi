@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	ext "github.com/pulseaiclub/phi/ext/go"
+	ext "github.com/godeps/gopi/ext/go"
 	domain "github.com/godeps/gopi/internal/core"
 	"github.com/godeps/gopi/internal/extension"
 	"github.com/godeps/gopi/internal/extension/core"
@@ -70,8 +70,8 @@ func TestExecutorExtensionCanBlockTool(t *testing.T) {
 	}
 	r := loadExt(t, core.HostConfig{}, `package main
 import (
-  "github.com/pulseaiclub/phi/ext/go"
-  "github.com/pulseaiclub/phi/ext/go/phi"
+  "github.com/godeps/gopi/ext/go"
+  "github.com/godeps/gopi/ext/go/phi"
 )
 func main() {
   m := phi.New("test", "0.0.1")
@@ -110,8 +110,8 @@ func TestExecutorExtPostContextOnModelOnly(t *testing.T) {
 	}
 	r := loadExt(t, core.HostConfig{}, `package main
 import (
-  "github.com/pulseaiclub/phi/ext/go"
-  "github.com/pulseaiclub/phi/ext/go/phi"
+  "github.com/godeps/gopi/ext/go"
+  "github.com/godeps/gopi/ext/go/phi"
 )
 func main() {
   m := phi.New("test", "0.0.1")
@@ -299,8 +299,8 @@ func TestChildEnginePreservesExtensionHostState(t *testing.T) {
 		BaseTools: (Runtime{}).CoreTools(parent, nil),
 	}, `package main
 import (
-  "github.com/pulseaiclub/phi/ext/go"
-  "github.com/pulseaiclub/phi/ext/go/phi"
+  "github.com/godeps/gopi/ext/go"
+  "github.com/godeps/gopi/ext/go/phi"
 )
 func main() {
   m := phi.New("test", "0.0.1")

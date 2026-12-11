@@ -3,7 +3,7 @@ package core
 import (
 	"sort"
 
-	ext "github.com/pulseaiclub/phi/ext/go"
+	ext "github.com/godeps/gopi/ext/go"
 
 	"github.com/godeps/gopi/internal/tools/tooldef"
 )

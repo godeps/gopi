@@ -17,7 +17,7 @@ import (
 // rely on (see internal/extension/load_test.go).
 const sampleMain = `package main
 
-import "github.com/pulseaiclub/phi/ext/go/phi"
+import "github.com/godeps/gopi/ext/go/phi"
 
 func main() {
 	_ = phi.New("sample", "0.1.0").Run()

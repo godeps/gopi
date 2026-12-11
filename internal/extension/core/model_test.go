@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	ext "github.com/pulseaiclub/phi/ext/go"
+	ext "github.com/godeps/gopi/ext/go"
 
 	"github.com/godeps/gopi/internal/core"
 	"github.com/godeps/gopi/internal/extension/loader"

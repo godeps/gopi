@@ -56,10 +56,26 @@ admission, atomic checkpoint-derived history and next-turn promotion,
 a bounded local worker service, fenced child-agent creation and explicit
 all-read parallel tool batches.
 
-Remaining gates: SQL session/context compaction and model switching;
-model-facing durable subagent tools (including safe suspension during a
-tool call), public extension/PXB and controlled stdio integration, a Temporal
-adapter, a shared SDK-based CLI/RPC, Code Mode, telemetry/cost receipts,
-pinned TS conformance, cross-platform runtime tests and real application
-integration. Do not confuse synthetic long-run tests with model recall or
-full TS parity. The v1.0 gate is not yet met.
+## Progress after v0.4.0
+
+Delivered: SQL context compaction and model switching; model-facing
+durable child spawn/status/wait; host-provisioned stdio and public PXB
+tool connections; the unified root Go extension module; Temporal adapter;
+standalone SDK-based task CLI/RPC; bounded declarative Code Mode; committed
+usage receipts, pricing estimates and explicit OpenTelemetry instruments.
+Linux full-suite/Race, PostgreSQL and live Temporal smoke evidence is in
+[the v0.4 acceptance report](sdk-v040-acceptance.md).
+
+Remaining v1.0 release gates:
+- Full interactive coding-agent CLI and legacy extension command/model/UI
+  integration through the shared public runtime.
+- Complete upstream TypeScript Pi comparative fixture suite at a pinned
+  revision, including behavior and performance evidence; bounded declarative
+  Code Mode does not establish arbitrary-code compatibility.
+- Live-provider context recall/compaction quality; provider invoice
+  reconciliation and complete distributed failure/cancellation tests.
+- Windows and macOS native runtime tests; controlled upgrade of Hobby and
+  its live main-conversation regression. Prior synthetic 1,000-turn evidence
+  is useful but is not live-model quality evidence.
+
+The release is deliberately not tagged v1.0.0 until these gates are verified.

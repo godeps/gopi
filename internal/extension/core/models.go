@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"iter"
 
-	"github.com/pulseaiclub/phi/ext/go/pxb"
+	"github.com/godeps/gopi/ext/go/pxb"
 )
 
 // ModelRoute is one extension-registered model and the extension serving it.
