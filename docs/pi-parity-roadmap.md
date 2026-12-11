@@ -102,3 +102,22 @@ Candidate native macOS/Windows public SDK checks passed, together with the
 Linux and pinned upstream jobs in manual run 48728267165. Candidate
 synthetic 1,000-turn continuity passed. Hobby e65dfb3 targeted compatibility
 and build passed in a detached worktree; no deployment is claimed.
+
+## v1.0.0-rc.2: release hardening
+
+- Shared model/tool round coordinator for the public Runner and legacy TUI;
+  local TUI persistence remains JSONL rather than SQL.
+- Public authorized PXB intercept proposals and deny-only gates, bounded
+  UI notifications, acknowledged-failure vs transport-uncertainty receipts.
+- Strict terminal handling for four built-in HTTP model adapters, including
+  missing terminal and truncated tool calls.
+- Ten actual TS Pi v1.9.1 normalized comparisons, including unknown/invalid/
+  denied/failed tools.
+- Real PostgreSQL 16 external-effect process exit and cancellation recovery:
+  one external commit, one recovered receipt, no repeated dispatch.
+- Opt-in real model synthetic recall after durable summary and SQLite reopen:
+  two facts retained, five chat calls, one summary attempt.
+
+Full upstream suite/legacy SQL persistence parity, larger live-quality
+coverage, actual provider invoice verification and controlled Hobby rollout
+are not inferred from these scoped checks.

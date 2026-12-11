@@ -389,10 +389,6 @@ func StreamChatCompletion(
 			sc := chunk.Choices[0]
 			if sc.FinishReason != "" {
 				terminal = true
-				if sc.FinishReason == "length" && len(acc.message().ToolCalls) > 0 && llm.IsSingleAttempt(ctx) {
-					yield(core.StreamEvent{}, errors.New("incomplete tool call"))
-					return
-				}
 			}
 			delta := sc.Delta.domain()
 			acc.applyDelta(delta)
@@ -407,6 +403,12 @@ func StreamChatCompletion(
 				acc.applyMessage(msg)
 			}
 
+			// The last chunk can itself introduce a tool call. Validate only
+			// after folding its complete delta/message into the accumulator.
+			if llm.IsSingleAttempt(ctx) && sc.FinishReason != "" && sc.FinishReason != "stop" && sc.FinishReason != "tool_calls" && sc.FinishReason != "function_call" && len(acc.message().ToolCalls) > 0 {
+				yield(core.StreamEvent{}, errors.New("incomplete tool call"))
+				return
+			}
 			if hasStreamDelta(delta, msg) {
 				if !yield(core.StreamEvent{
 					Type:  core.StreamEventTypeDelta,
@@ -496,7 +498,7 @@ func decodeCompletion(r io.Reader) (core.Message, error) {
 	if err != nil {
 		return core.Message{}, err
 	}
-	if v.Choices[0].FinishReason == "length" && len(m.ToolCalls) > 0 {
+	if reason := v.Choices[0].FinishReason; reason != "" && reason != "stop" && reason != "tool_calls" && reason != "function_call" && len(m.ToolCalls) > 0 {
 		return core.Message{}, errors.New("incomplete tool call")
 	}
 	if v.Usage != nil {

@@ -3,7 +3,9 @@ package conformance_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"github.com/godeps/gopi/tools"
 	"iter"
 	"os"
 	"path/filepath"
@@ -20,8 +22,8 @@ import (
 )
 
 type fixture struct {
-	ID, Mode, Final string
-	Rounds          [][]string
+	ID, Mode, Final, Variant string
+	Rounds                   [][]string
 }
 type trace struct {
 	ID         string   `json:"id"`
@@ -54,8 +56,16 @@ func (s *source) Stream(ctx context.Context, req ai.Request) iter.Seq2[ai.Stream
 			m.Content = s.fixture.Final
 		}
 		for i, value := range round {
-			raw, _ := json.Marshal(map[string]string{"value": value})
-			m.ToolCalls = append(m.ToolCalls, gopi.ToolCall{Index: i, ID: fmt.Sprintf("call-%d-%d", s.calls, i), Type: "function", Function: gopi.Function{Name: "echo", Arguments: string(raw)}})
+			var v any = value
+			name := "echo"
+			if s.fixture.Variant == "unknown-tool" {
+				name = "missing"
+			}
+			if s.fixture.Variant == "invalid-args" {
+				v = map[string]bool{"nested": true}
+			}
+			raw, _ := json.Marshal(map[string]any{"value": v})
+			m.ToolCalls = append(m.ToolCalls, gopi.ToolCall{Index: i, ID: fmt.Sprintf("call-%d-%d", s.calls, i), Type: "function", Function: gopi.Function{Name: name, Arguments: string(raw)}})
 		}
 		yield(ai.StreamEvent{Type: ai.Done, Final: &m}, nil)
 	}
@@ -97,14 +107,31 @@ func TestPinnedPiBehaviorFixtures(t *testing.T) {
 				mu.Lock()
 				active--
 				mu.Unlock()
+				if f.Variant == "failed-tool" {
+					return gopi.ToolResult{Failed: true}, nil
+				}
 				return gopi.ToolResult{Content: args.Value}, nil
 			}
 			req := gopi.Request{History: []gopi.Message{{Role: gopi.RoleUser, Content: "fixture"}}, Tools: []gopi.Tool{{Name: "echo", InputSchema: json.RawMessage(`{"type":"object","properties":{"value":{"type":"string"}},"required":["value"]}`)}}}
+			registry, e := tools.New([]tools.Registration{{Definition: req.Tools[0], Validate: func(raw json.RawMessage) error {
+				var v map[string]json.RawMessage
+				if json.Unmarshal(raw, &v) != nil || len(v) != 1 {
+					return errors.New("invalid args")
+				}
+				var text string
+				if json.Unmarshal(v["value"], &text) != nil {
+					return errors.New("invalid value")
+				}
+				return nil
+			}, Invoke: execute}}, func(context.Context, durable.ToolRef, gopi.ToolIntent) (bool, error) {
+				return f.Variant != "blocked-tool", nil
+			})
+			require.NoError(t, e)
 			_, e = task.SubmitAgent(t.Context(), store, durable.TaskSpec{ID: f.ID, Binding: "fixture", Version: "v1"}, req)
 			require.NoError(t, e)
 			worker, e := task.New(task.Config{Store: store, WorkerID: "worker", Version: "v1", LeaseTTL: 10 * time.Second, Factory: func(context.Context, durable.Task) (*gopi.Runner, durable.Options, error) {
 				r, e := gopi.New(gopi.Config{Source: s})
-				o := durable.Options{Binding: "fixture", Execute: execute}
+				o := durable.Options{Binding: "fixture", Execute: registry.Execute}
 				if f.Mode == "parallel" {
 					o.MaxParallel = 3
 					o.ParallelRead = func(context.Context, durable.ToolRef, gopi.ToolIntent) (bool, error) { return true, nil }
@@ -120,12 +147,19 @@ func TestPinnedPiBehaviorFixtures(t *testing.T) {
 			receipts := []string{}
 			for _, m := range out.Result.Messages {
 				if m.Role == gopi.RoleTool {
-					receipts = append(receipts, m.Content)
+					content := m.Content
+					if content == "host declined or could not complete the action" {
+						content = "<error>"
+					}
+					receipts = append(receipts, content)
 				}
 			}
 			expected := []string{}
 			for _, r := range f.Rounds {
 				expected = append(expected, r...)
+			}
+			if f.Variant != "" {
+				expected = []string{"<error>"}
 			}
 			require.Equal(t, expected, receipts)
 			require.Equal(t, len(f.Rounds), s.calls)
