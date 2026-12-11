@@ -11,3 +11,6 @@ executable, environment or filesystem is exposed. The host must provide and
 own the isolated connection. The Go SDK never starts the helper implicitly.
 
 See ../../docs/sdk-v1-rc1-acceptance.md for commands and evidence.
+
+steering.mjs compares the actual upstream settled-batch steering boundary;
+set GOPI_PI_STEERING_TRACE to its JSON output for Go comparison.

@@ -44,6 +44,17 @@ func Materialize(ctx context.Context, dir, name, version, mainGo string) error {
 	); err != nil {
 		return err
 	}
+	// The generated fixture is a consumer of this exact source tree.
+	// Seed the committed module checksums so cached dependencies can be
+	// verified offline without repeatedly fetching the public sumdb tree.
+	// Missing checksums are still handled by the Go toolchain.
+	sums, err := os.ReadFile(filepath.Join(phiRoot, "go.sum"))
+	if err != nil {
+		return err
+	}
+	if err = os.WriteFile(filepath.Join(dir, "go.sum"), sums, 0600); err != nil {
+		return err
+	}
 	cmd := exec.CommandContext(ctx, "go", "mod", "tidy")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=0")

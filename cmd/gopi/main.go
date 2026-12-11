@@ -7,12 +7,14 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
 	"github.com/godeps/gopi/conversation"
+	"github.com/godeps/gopi/session"
 	"github.com/godeps/gopi/tools/workspace"
 	"io"
 	"os"
@@ -94,7 +96,10 @@ func (s settings) conversation(ctx context.Context, store *durable.Store, id str
 	if e != nil {
 		return nil, e
 	}
-	c, e := conversation.New(ctx, store, durable.ConversationSpec{ID: id, Binding: binding, Version: executionVersion, Initial: gopi.Request{Tools: s.tools()}})
+	c, e := conversation.Open(ctx, store, id)
+	if errors.Is(e, sql.ErrNoRows) {
+		c, e = conversation.New(ctx, store, durable.ConversationSpec{ID: id, Binding: binding, Version: executionVersion, Initial: gopi.Request{Tools: s.tools()}})
+	}
 	if e != nil {
 		return nil, e
 	}
@@ -102,7 +107,9 @@ func (s settings) conversation(ctx context.Context, store *durable.Store, id str
 	if e != nil {
 		return nil, e
 	}
-	if state.Binding != binding || state.Version != executionVersion {
+	expected, _ := json.Marshal(s.tools())
+	actual, _ := json.Marshal(state.Context.Tools)
+	if state.Binding != binding || state.Version != executionVersion || string(expected) != string(actual) {
 		return nil, durable.ErrChanged
 	}
 	return c, nil
@@ -303,13 +310,20 @@ func dispatch(ctx context.Context, store *durable.Store, s settings, c command, 
 }
 func runCLI(ctx context.Context, args []string, in io.Reader, out io.Writer, getenv func(string) string) error {
 	if len(args) == 0 {
-		return errors.New("usage: gopi <run|submit|work|status|events|cancel|resume|chat|send|conversation|history|resume-conversation|rpc> --db PATH [options]")
+		return errors.New("usage: gopi <run|submit|work|status|events|cancel|resume|chat|send|conversation|history|resume-conversation|import-session|rpc> --db PATH [options]")
 	}
 	method := args[0]
+	if method == "version" {
+		if len(args) != 1 {
+			return errors.New("version takes no options")
+		}
+		_, e := fmt.Fprintln(out, "gopi "+gopi.Version)
+		return e
+	}
 	flags := flag.NewFlagSet(method, flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	var s settings
-	var path, id, prompt, inputID string
+	var path, id, prompt, inputID, sessionFile string
 	var after int64
 	var limit int
 	flags.StringVar(&path, "db", "", "explicit SQLite database path")
@@ -321,6 +335,7 @@ func runCLI(ctx context.Context, args []string, in io.Reader, out io.Writer, get
 	flags.StringVar(&id, "id", "", "stable task ID")
 	flags.StringVar(&prompt, "prompt", "", "user message")
 	flags.StringVar(&inputID, "input-id", "", "stable conversation input ID")
+	flags.StringVar(&sessionFile, "session-file", "", "offline settled legacy JSONL session")
 	flags.StringVar(&s.root, "workspace", "", "explicit workspace root (read-only unless --write)")
 	flags.BoolVar(&s.writes, "write", false, "allow compare-and-swap workspace edits")
 	flags.Int64Var(&after, "after", 0, "event cursor")
@@ -383,6 +398,17 @@ func runCLI(ctx context.Context, args []string, in io.Reader, out io.Writer, get
 		return chat(ctx, store, s, id, in, out, getenv)
 	}
 	enc := json.NewEncoder(out)
+	if method == "import-session" {
+		binding, e := s.binding()
+		if e != nil {
+			return e
+		}
+		c, e := session.ImportSQL(ctx, store, sessionFile, durable.ConversationSpec{ID: id, Binding: binding, Version: executionVersion, Initial: gopi.Request{Tools: s.tools()}})
+		if e != nil {
+			return e
+		}
+		return enc.Encode(c)
+	}
 	if method != "rpc" {
 		v, e := dispatch(ctx, store, s, command{Method: method, ID: id, Prompt: prompt, InputID: inputID, After: after, Limit: limit}, getenv)
 		if e != nil {

@@ -7,8 +7,8 @@ persistent execution, session/context management, explicit tool authorization,
 Skills and MCP integration. It can run inside a Go application, or independently
 using a SQL-backed task store, durable conversation inbox and bounded worker pool.
 
-**Current release candidate: [v1.0.0-rc.2](https://github.com/godeps/gopi/tree/v1.0.0-rc.2).**
-The last non-prerelease release is v0.4.0. The final v1.0 gate remains open. Stable production interfaces and TypeScript Pi parity are
+**Stable SDK: [v1.0.0](https://github.com/godeps/gopi/tree/v1.0.0).**
+The stable Go SDK contract is defined in [v1 compatibility](docs/v1-compatibility.md). Stable production interfaces and TypeScript Pi parity are
 tracked in [issue #1](https://github.com/godeps/gopi/issues/1).
 
 GoPi is derived from Phi v0.30.5 under the MIT license. Its design also follows
@@ -100,7 +100,7 @@ host. JSONL history is not the SQL effect ledger.
 Run the following command in your Go module.
 
 ```sh
-go get github.com/godeps/gopi@v1.0.0-rc.2
+go get github.com/godeps/gopi@v1.0.0
 ```
 
 Go 1.26.3 or newer is required by the module. The release was verified with
@@ -114,6 +114,7 @@ git clone https://github.com/godeps/gopi.git
 cd gopi
 go checkout v0.4.0
 go run ./examples/sdk
+go run ./cmd/gopi version
 ```
 
 The example uses a loopback model fixture, one explicitly authorized echo
@@ -378,7 +379,7 @@ and any external operation authorization.
 
 ## Current capability matrix
 
-| Capability | v1.0.0-rc.2 status |
+| Capability | v1.0.0 status |
 | --- | --- |
 | AI protocols, explicit catalog, model streaming | Implemented |
 | Ordered Agent Core and detailed results | Implemented; public Runner and legacy TUI share round ordering |
@@ -400,26 +401,52 @@ and any external operation authorization.
 | Code Mode | Implemented: deterministic plans, optional real QuickJS adapter, nested receipt replay |
 | Pricing/OTel | Implemented: logical usage, price estimates, verified external charge records and explicit observer |
 | Durable cancellation/compaction | Implemented: barriers, pre-dispatch summary ledger and reconciliation |
-| Cross-language Pi parity | Ten executed common scenarios against actual TS Pi v1.9.1; full upstream suite not claimed |
-| Synthetic long-run SQL conversation | See v0.3 acceptance evidence |
+| Cross-language Pi parity | Eleven executed common scenarios against actual TS Pi v1.9.1; full upstream suite not claimed |
+| Legacy JSONL migration | Explicit settled-branch import to SQL with source provenance, original history and active context |
+| Stable SDK and schema evolution | v1 compatibility contract; actual released RC2 database/checkpoint replay tested |
+| Charge audit | Recorded charge totals, missing receipts and unknown outcomes separated; invoice completeness remains host-owned |
+| Long-run quality | 30 real-model turns with two summaries/reopens; prior 1,000 synthetic turns |
 
-## Roadmap to v1.0
+## v1.0 release scope and ongoing parity
 
-See [the full architecture and acceptance roadmap](docs/pi-parity-roadmap.md)
-and [issue #1](https://github.com/godeps/gopi/issues/1). The release gates
-include durable conversation ordering, subagent lifecycle, fenced scheduling,
-safe tool concurrency, extensibility, CLI/RPC, conformance with the pinned
-TypeScript Pi reference, crash injection, long conversations, cross-platform
-runtime verification, and application integration. Do not label a milestone
-complete without evidence.
+GoPi v1.0.0 stabilizes the native Go SDK, durable SQL execution and the
+public CLI/RPC. The original [TypeScript Pi parity task #1](https://github.com/godeps/gopi/issues/1)
+continues as a separate compatibility backlog: GoPi is not a drop-in clone
+of all TypeScript APIs or the inherited Phi TUI. The v1 contract does not
+certify the entire upstream test suite, legacy UI/plugin installation
+compatibility, or provider invoice completeness. See [v1 compatibility](docs/v1-compatibility.md)
+and [release evidence](docs/sdk-v1-acceptance.md).
+No automatic provider grants, shell execution, extension installation or
+billing credentials are introduced.
 
-Hobby is a separate application. The released rc.2 module is integrated in
-Hobby main (PR #182, 7f06552175e7), deployed on the existing service and
-verified with a real-model native WKProto smoke: 12/12 technical and content
-assertions, 4/4 cases, 2/2 reconnects, 1/1 relogin. Existing data and runtime
-checkpoints were retained. See the rc.2 acceptance record.
+Hobby main (PR #182, 7f06552175e7) consumed the released rc.2 module,
+deployed successfully with WKim v0.1.4 and passed real-model native smoke.
+This is prior-release deployment evidence; the v1.0.0 consumer upgrade is
+recorded independently.
 
-## Release candidate hardening
+### Offline legacy session migration
+
+Stop the old writer and settle all legacy external effects first. Select
+an explicit JSONL transcript and new authorized provider/account scope.
+The importer keeps the original selected branch, its active model
+context and source digest, removes provider-native continuation state
+from the new active context, and does not create old task/effect receipts.
+
+```sh
+./gopi import-session --db agent.db --id imported \
+  --session-file /path/to/settled-session.jsonl \
+  --endpoint http://127.0.0.1:8080 --model my-model --account local
+./gopi chat --db agent.db --id imported \
+  --endpoint http://127.0.0.1:8080 --model my-model --account local
+```
+
+Or use `session.ImportSQL` with an explicit `durable.ConversationSpec`.
+Repeat imports are idempotent; changed snapshots, existing unrelated IDs,
+unfinished turns and orphaned tool results are rejected. The legacy
+file is untouched. This is a selected-branch migration, not an automatic
+live TUI storage rewrite or recovery of old uncertain effects.
+
+## Runtime reliability
 
 The durable HTTP provider adapters now require protocol-specific completion
 markers and reject tool-bearing truncated responses, including a tool
@@ -427,7 +454,7 @@ introduced by the final incomplete Chat Completions chunk. Incomplete
 responses do not become a dispatchable tool checkpoint. Local legacy
 adapters retain their own compatibility and session rendering policies.
 
-See [rc.2 acceptance evidence](docs/sdk-v1-rc2-acceptance.md).
+See [v1.0 acceptance evidence](docs/sdk-v1-acceptance.md) and [rc.2 baseline](docs/sdk-v1-rc2-acceptance.md).
 The independent PostgreSQL fixture includes an actual process exit after
 an external effect commit; a replacement worker recovers that receipt,
 honors a concurrent cancellation barrier, and does not repeat the write.
@@ -439,6 +466,7 @@ go test ./...
 go test -race ./ ./ai ./agent ./durable ./task ./session ./conversation ./subagent ./tools ./tools/workspace ./skills ./mcp ./extension ./codemode ./telemetry ./scheduler/temporal ./cmd/gopi ./conformance
 CGO_ENABLED=0 go build ./ ./examples/sdk ./cmd/gopi
 go run ./examples/sdk
+go run ./cmd/gopi version
 ```
 
 Earlier rc.1 acceptance: 106 Go test-bearing packages passed, 18 Race
@@ -466,9 +494,10 @@ and the subprocess-exit recovery test resumed without a second model call.
 A 1,000-turn synthetic SQLite conversation completed with 2,000 committed
 messages (74.85 s in this run). See [v0.3 acceptance notes](docs/sdk-v030-acceptance.md).
 The v0.2.0 baseline is documented in [prior acceptance notes](docs/sdk-v020-acceptance.md).
-Synthetic model fixtures verify runtime semantics, not LLM quality. The full upstream suite, broader live-model recall quality, verified provider
-invoices and legacy SQL migration remain gates. The controlled Hobby rc.2
-deployment and scoped live smoke passed.
+Synthetic model fixtures verify runtime semantics, not LLM quality. Full
+upstream compatibility, larger real-model quality samples, actual provider
+invoice verification and full legacy TUI/extension compatibility remain
+open follow-up work; the SDK does not claim those capabilities.
 
 The [PostgreSQL external consumer fixture](conformance/testdata/postgres_consumer_test.go)
 requires a disposable database and pgx/v5; do not point it at application data.
