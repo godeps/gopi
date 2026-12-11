@@ -125,3 +125,22 @@ these scoped checks. Manual CI 48730971433 passed 4/4 jobs. Hobby PR #182
 deployment, data preservation, readiness and real-model native smoke
 (12/12 technical and content, 4/4 cases, 2/2 reconnects, 1/1 relogin) passed.
 The scoped integration gate is closed; the overall v1.0 gate remains open.
+
+
+## v1.0.0 stable native SDK — released
+
+The independently supported SDK scope and compatibility obligations are
+now frozen in [v1 compatibility](v1-compatibility.md). Stable tag v1.0.0
+points at 85185e5 (PR #10). This release adds settled legacy transcript
+import, serialized transactional schema initialization, charge audit,
+an actual rc.2-to-v1 upgrade test, eleven executed TS comparisons and
+30 live synthetic turns with two summary/reopen boundaries. The final
+manual CI run 48748757459 passed 4/4 jobs. Published-module upgrade
+acceptance passed without a local replacement.
+
+Issue #1 remains open: the original broader upstream compatibility
+objective has not been fully achieved. Legacy TUI automatic SQL
+migration/UI and installer parity, full upstream suite, independently
+verified actual provider invoices and broader live-quality evaluation
+remain follow-up work. Stable SDK release does not certify those items.
+Hobby remains on its independently validated rc.2 deployment.
