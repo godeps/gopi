@@ -193,17 +193,8 @@ func (r *Run) ref(step, index int) ToolRef {
 	return ToolRef{RunID: r.id, Step: step, Index: index, OperationID: hex.EncodeToString(sum[:])}
 }
 func (r *Run) commitModel(ctx context.Context, step int, m gopi.ModelStep) error {
-	if !json.Valid(m.Response) {
-		return ErrChanged
-	}
-	var msg gopi.Message
-	if json.Unmarshal(m.Response, &msg) != nil || msg.Role != gopi.RoleAssistant || len(msg.ToolCalls) != len(m.Tools) {
-		return ErrChanged
-	}
-	for i, in := range m.Tools {
-		if in.Name == "" || in.Name != msg.ToolCalls[i].Function.Name || !json.Valid(in.Args) {
-			return ErrChanged
-		}
+	if err := m.Validate(); err != nil {
+		return errors.Join(ErrChanged, err)
 	}
 	encoded, err := json.Marshal(m)
 	if err != nil {
@@ -239,17 +230,32 @@ func (r *Run) commitModel(ctx context.Context, step int, m gopi.ModelStep) error
 func (r *Run) Tool(ctx context.Context, step, index int) (gopi.ToolResult, error) {
 	var result gopi.ToolResult
 	var in gopi.ToolIntent
-	var state, raw, saved string
+	var state, raw, saved, operationID, modelRaw string
 	claimed := false
 	if step < 0 || index < 0 {
 		return result, ErrChanged
 	}
 	err := r.transaction(ctx, func(tx *sql.Tx) error {
-		if e := tx.QueryRowContext(ctx, r.s.q("SELECT state,intent,result FROM gopi_tools WHERE run_id=? AND step=? AND position=?"), r.id, step, index).Scan(&state, &raw, &saved); e != nil {
+		if e := tx.QueryRowContext(ctx, r.s.q("SELECT t.state,t.intent,t.result,t.operation_id,m.response FROM gopi_tools t JOIN gopi_model_steps m ON m.run_id=t.run_id AND m.step=t.step AND m.state='done' WHERE t.run_id=? AND t.step=? AND t.position=?"), r.id, step, index).Scan(&state, &raw, &saved, &operationID, &modelRaw); e != nil {
 			return e
 		}
 		if e := json.Unmarshal([]byte(raw), &in); e != nil {
 			return e
+		}
+		var model gopi.ModelStep
+		if json.Unmarshal([]byte(modelRaw), &model) != nil || model.Validate() != nil || index >= len(model.Tools) || operationID != r.ref(step, index).OperationID {
+			return ErrChanged
+		}
+		expected, e := json.Marshal(model.Tools[index])
+		if e != nil {
+			return e
+		}
+		actual, e := json.Marshal(in)
+		if e != nil {
+			return e
+		}
+		if string(expected) != string(actual) {
+			return ErrChanged
 		}
 		if state != "pending" {
 			return nil
@@ -264,7 +270,7 @@ func (r *Run) Tool(ctx context.Context, step, index int) (gopi.ToolResult, error
 		if r.opts.Execute == nil {
 			return errors.New("gopi: no authorized executor")
 		}
-		_, e := tx.ExecContext(ctx, r.s.q("UPDATE gopi_tools SET state='started' WHERE run_id=? AND step=? AND position=? AND state='pending'"), r.id, step, index)
+		_, e = tx.ExecContext(ctx, r.s.q("UPDATE gopi_tools SET state='started' WHERE run_id=? AND step=? AND position=? AND state='pending'"), r.id, step, index)
 		claimed = e == nil
 		return e
 	})

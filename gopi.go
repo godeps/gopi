@@ -193,6 +193,26 @@ func sameArgs(a, b json.RawMessage) bool {
 	return json.Compact(&x, a) == nil && json.Compact(&y, b) == nil && bytes.Equal(x.Bytes(), y.Bytes())
 }
 
+// Validate verifies that the entire ordered intent set matches its immutable
+// provider response before any tool can be dispatched or persisted.
+func (s ModelStep) Validate() error {
+	var msg Message
+	if json.Unmarshal(s.Response, &msg) != nil || msg.Role != RoleAssistant || len(msg.ToolCalls) != len(s.Tools) {
+		return errors.New("invalid model checkpoint")
+	}
+	ids := map[string]bool{}
+	for i, call := range msg.ToolCalls {
+		if call.ID == "" || ids[call.ID] || call.Function.Name == "" || call.Function.Name != s.Tools[i].Name || !sameArgs(normalizeArgs(call.Function.Arguments), s.Tools[i].Args) {
+			return fmt.Errorf("tool intent mismatch at index %d", i)
+		}
+		ids[call.ID] = true
+	}
+	if len(msg.ToolCalls) == 0 && strings.TrimSpace(msg.Content) == "" {
+		return errors.New("empty model answer")
+	}
+	return nil
+}
+
 // Run resumes a turn by asking the checkpoint owner for every model step and
 // ordered tool receipt. It does not own user identity, storage or authorization.
 func (r *Runner) Run(ctx context.Context, req Request, cp Checkpoints) (string, error) {
@@ -231,27 +251,20 @@ func (r *Runner) Run(ctx context.Context, req Request, cp Checkpoints) (string, 
 		if err != nil {
 			return "", err
 		}
+		if err := saved.Validate(); err != nil {
+			return "", err
+		}
 		var msg Message
-		if json.Unmarshal(saved.Response, &msg) != nil || msg.Role != RoleAssistant || len(msg.ToolCalls) != len(saved.Tools) {
-			return "", errors.New("invalid model checkpoint")
+		if err := json.Unmarshal(saved.Response, &msg); err != nil {
+			return "", err
 		}
 		if len(msg.ToolCalls) == 0 {
-			if strings.TrimSpace(msg.Content) == "" {
-				return "", errors.New("empty model answer")
-			}
 			return msg.Content, nil
 		}
 		if len(msg.ToolCalls) > remaining {
 			return "", errors.New("tool budget exhausted")
 		}
 		remaining -= len(msg.ToolCalls)
-		ids := map[string]bool{}
-		for i, call := range msg.ToolCalls {
-			if call.ID == "" || ids[call.ID] || call.Function.Name == "" || call.Function.Name != saved.Tools[i].Name || !sameArgs(normalizeArgs(call.Function.Arguments), saved.Tools[i].Args) {
-				return "", fmt.Errorf("tool intent mismatch at %d/%d", step, i)
-			}
-			ids[call.ID] = true
-		}
 		req.History = append(req.History, msg)
 		for i, call := range msg.ToolCalls {
 			result, err := cp.Tool(ctx, step, i)
