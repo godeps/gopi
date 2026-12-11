@@ -92,7 +92,13 @@ See [candidate acceptance](sdk-v1-rc1-acceptance.md).
 
 Final v1.0 is not equivalent to this candidate. The broader upstream
 test suite, legacy TUI and full extension/interception compatibility,
-native Windows/macOS runtime acceptance, production/provider quality and
-billing reconciliation, and Hobby controlled deployment remain gates
+production/provider quality and billing reconciliation, broader distributed
+fault testing, and Hobby controlled deployment remain gates
 until evidenced. Do not treat the optional external JavaScript adapter
 as a native JavaScript interpreter or claim arbitrary VM-state replay.
+
+
+Candidate native macOS/Windows public SDK checks passed, together with the
+Linux and pinned upstream jobs in manual run 48728267165. Candidate
+synthetic 1,000-turn continuity passed. Hobby e65dfb3 targeted compatibility
+and build passed in a detached worktree; no deployment is claimed.
