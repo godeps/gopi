@@ -5,9 +5,9 @@
 GoPi provides a provider-neutral model API, an ordered tool-calling agent loop,
 persistent execution, session/context management, explicit tool authorization,
 Skills and MCP integration. It can run inside a Go application, or independently
-using a SQL-backed task store and caller-driven workers.
+using a SQL-backed task store, durable conversation inbox and bounded worker pool.
 
-**Current release: [v0.2.0](https://github.com/godeps/gopi/tree/v0.2.0).**
+**Current release: [v0.3.0](https://github.com/godeps/gopi/tree/v0.3.0).**
 The SDK is pre-1.0. Stable production interfaces and TypeScript Pi parity are
 tracked in [issue #1](https://github.com/godeps/gopi/issues/1).
 
@@ -38,11 +38,15 @@ flowchart TD
   Model["OpenAI / Responses / Anthropic / Gemini"]
   Session["session: JSONL history, fork, compaction"]
   Resources["tools / skills / mcp"]
-  Task["task: caller-driven worker"]
+  Conversation["conversation: persistent ordered inbox and history"]
+  Subagent["subagent: explicit child scope and lifecycle"]
+  Task["task: RunOnce / bounded worker pool"]
   Durable["durable: tasks, signals, leases, effect receipts"]
   SQL["SQLite / PostgreSQL"]
   Apps --> Agent --> Core
   Apps --> Task --> Core
+  Apps --> Conversation --> Durable
+  Apps --> Subagent --> Durable
   Apps --> Session
   Apps --> Resources
   Core --> AI --> Model
@@ -64,7 +68,9 @@ host. JSONL history is not the SQL effect ledger.
 | `ai` | Independent completion, streaming, compaction and provider/model registry |
 | `agent` | Single active turn, cancellation, wait and step-bound steering |
 | `durable` | SQL checkpoints, fenced tasks, signals, sleep, parent/child relationships and event log |
-| `task` | Caller-driven worker with lease renewal, reconciliation and result commit |
+| `task` | RunOnce and bounded worker pool with lease renewal, reconciliation and result commit |
+| `conversation` | Idempotent durable input FIFO, committed history and atomic next-turn admission |
+| `subagent` | Explicitly authorized, fenced child creation, status, list and durable wait |
 | `session` | Single-writer JSONL session, full history, context, fork and compaction |
 | `tools` | Explicit roster, argument validation, authorization and dispatch |
 | `skills` | Explicit read-only catalog and bounded resource access |
@@ -75,7 +81,7 @@ host. JSONL history is not the SQL effect ledger.
 Run the following command in your Go module.
 
 ```sh
-go get github.com/godeps/gopi@v0.2.0
+go get github.com/godeps/gopi@v0.3.0
 ```
 
 Go 1.26.3 or newer is required by the module. The release was verified with
@@ -140,7 +146,53 @@ Open a store with `durable.OpenSQLite`, or use `durable.New` with a
 caller-owned `database/sql` PostgreSQL pool. Submit an immutable request with
 `task.SubmitAgent`, configure a `task.Worker` with an explicit model/tool
 factory, then invoke `RunOnce`. A worker claims only its configured execution
-version and renews its lease while running.
+version and renews its lease while running. Call `Worker.Serve` with an explicit
+concurrency and polling interval to run a bounded pool in the current process.
+A settled task failure does not stop other tasks; infrastructure errors stop
+the pool rather than silently retrying uncertain effects.
+
+### Durable conversation and follow-up
+
+```go
+c, err := conversation.New(ctx, store, durable.ConversationSpec{
+    ID: conversationID, Binding: bindingDigest, Version: executionVersion,
+    Initial: gopi.Request{System: systemPrompt, Tools: authorizedTools},
+})
+if err != nil { return err }
+_, err = c.Prompt(ctx, stableInputID, gopi.Message{
+    Role: gopi.RoleUser, Content: "First request",
+})
+if err != nil { return err }
+_, err = c.FollowUp(ctx, nextStableInputID, gopi.Message{
+    Role: gopi.RoleUser, Content: "Continue",
+})
+```
+
+The next task is materialized only after the active task commits. On success,
+GoPi reconstructs the transcript from actual model/tool checkpoints, verifies
+the supplied result, and atomically commits conversation history, the task
+terminal event, and the next request. A blocked task holds the queue; a failed
+or cancelled task pauses it until explicit host resumption. Pending inputs
+can be cancelled before admission. Reopening a conversation preserves the
+stable ID and input order. Conversation model/tool configuration is pinned;
+dynamic model changes, SQL context compaction and migration remain planned.
+The current implementation stores full request snapshots for replay and has
+not been optimized for unbounded conversation storage.
+
+### Subagents and optional parallel tools
+
+Use `subagent.New(store, authorize)` and `Controller.Spawn` with the parent's
+current lease and a stable child key. The caller supplies a separately scoped
+request and budget binding; a child does not inherit parent grants. Status,
+list and durable wait are available. Wait must be invoked at a settled task
+boundary; there is not yet an automatic model-facing spawn/wait tool set.
+
+The SDK can opt into an all-read tool batch via `durable.Options.ParallelRead`
+and `MaxParallel`. Only a host-classified side-effect-free and independent
+batch runs concurrently. Mixed or unclassified batches remain serial, and
+individual executors must still authorize every call. Each operation retains
+its own SQL claim and receipt, and the loop returns receipts in original model
+order. The default remains sequential, including for existing Hobby adapters.
 
 ## Execution semantics
 
@@ -199,14 +251,14 @@ automatically enabled.
 
 Logical usage totals and event observations are not billing receipts.
 The task event log is cursor-addressable and committed in SQL; stream deltas
-are not. The standalone task store and model/tool ledger share one database.
-They do not yet atomically commit JSONL history or an application's business
-state. The host retains account isolation, grants, budgeting, memory policy
+are not. The standalone task store, SQL conversation history and model/tool ledger share one database.
+Conversation success, terminal task event and next-turn admission are atomic.
+They do not atomically commit JSONL history or an application's business state. The host retains account isolation, grants, budgeting, memory policy
 and any external operation authorization.
 
 ## Current capability matrix
 
-| Capability | v0.2.0 status |
+| Capability | v0.3.0 status |
 | --- | --- |
 | AI protocols, explicit catalog, model streaming | Implemented |
 | Ordered Agent Core and detailed results | Implemented |
@@ -215,14 +267,16 @@ and any external operation authorization.
 | Authorized tools, read-only Skills, HTTP MCP | Implemented |
 | SQLite/PostgreSQL checkpoints and fenced task leases | Implemented |
 | Signals, sleep, parent/child wake and event cursor | Implemented |
-| Caller-driven Worker.RunOnce | Implemented |
-| Persistent conversation follow-up queue | Planned |
-| Safe parallel read-tool batches | Planned |
-| Model-facing durable subagent orchestration | Partial: SQL primitives |
+| Worker.RunOnce and bounded Worker.Serve | Implemented |
+| Persistent conversation follow-up queue | Implemented: SQL FIFO and atomic success commit |
+| Safe parallel read-tool batches | Implemented: explicit all-read classification only |
+| Durable subagent orchestration | Partial: fenced host SDK and SQL primitives; model-facing tools pending |
 | Public extension/PXB and stdio adapter | Planned; inherited CLI code remains internal |
-| Temporal adapter and scheduler service | Planned |
+| Local scheduler / worker pool | Implemented: caller-driven bounded Serve |
+| Temporal adapter | Planned |
 | Unified GoPi CLI/RPC, Code Mode, pricing/OTel | Planned |
-| Cross-language Pi parity and long-run conformance | Planned |
+| Cross-language Pi parity | Planned |
+| Synthetic long-run SQL conversation | See v0.3 acceptance evidence |
 
 ## Roadmap to v1.0
 
@@ -241,15 +295,18 @@ SDK version until an explicit compatibility, deployment and live-chat gate.
 
 ```sh
 go test ./...
-go test -race ./ ./ai ./agent ./durable ./task ./session ./tools ./skills ./mcp
+go test -race ./ ./ai ./agent ./durable ./task ./session ./conversation ./subagent ./tools ./skills ./mcp
 CGO_ENABLED=0 go build ./ ./examples/sdk
 go run ./examples/sdk
 ```
 
-v0.2.0 acceptance: 94 test-bearing packages passed, all nine public packages
-passed race checks, a separate module imported the released version without
-a local replacement, and the PostgreSQL 16 contract passed across two
-connection pools. See [acceptance notes](docs/sdk-v020-acceptance.md).
+v0.3.0 acceptance: 96 test-bearing packages passed, all 11 public packages
+passed race checks, PostgreSQL 16 cross-pool task and conversation tests passed,
+and the subprocess-exit recovery test resumed without a second model call.
+A 1,000-turn synthetic SQLite conversation completed with 2,000 committed
+messages (74.85 s in this run). See [current acceptance notes](docs/sdk-v030-acceptance.md).
+The v0.2.0 baseline is documented in [prior acceptance notes](docs/sdk-v020-acceptance.md).
+Synthetic model fixtures verify runtime semantics, not LLM quality.
 
 The [PostgreSQL external consumer fixture](conformance/testdata/postgres_consumer_test.go)
 requires a disposable database and pgx/v5; do not point it at application data.

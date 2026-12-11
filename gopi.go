@@ -59,6 +59,13 @@ type Checkpoints interface {
 	Model(context.Context, int, json.RawMessage, func(context.Context) (ModelStep, error)) (ModelStep, error)
 	Tool(context.Context, int, int) (ToolResult, error)
 }
+
+// ParallelToolCheckpoints is optional. It may opt into an all-read batch
+// while preserving the model's intent order in returned receipts. A host
+// that does not implement it keeps the existing sequential contract.
+type ParallelToolCheckpoints interface {
+	TryParallelTools(context.Context, int, int) ([]ToolResult, bool, error)
+}
 type SteeringProvider interface {
 	Steering(context.Context, int) ([]string, error)
 }
@@ -241,10 +248,28 @@ func (r *Runner) RunDetailed(ctx context.Context, req Request, cp Checkpoints) (
 		}
 		remaining -= len(msg.ToolCalls)
 		req.History = append(req.History, msg)
+		var parallel []ToolResult
+		if batch, ok := cp.(ParallelToolCheckpoints); ok && len(msg.ToolCalls) > 1 {
+			receipts, applied, e := batch.TryParallelTools(ctx, step, len(msg.ToolCalls))
+			if e != nil {
+				return result, e
+			}
+			if applied {
+				if len(receipts) != len(msg.ToolCalls) {
+					return result, errors.New("invalid parallel tool receipt count")
+				}
+				parallel = receipts
+			}
+		}
 		for i, call := range msg.ToolCalls {
-			receipt, err := cp.Tool(ctx, step, i)
-			if err != nil {
-				return result, err
+			var receipt ToolResult
+			if parallel != nil {
+				receipt = parallel[i]
+			} else {
+				receipt, err = cp.Tool(ctx, step, i)
+				if err != nil {
+					return result, err
+				}
 			}
 			content := receipt.Content
 			if receipt.Failed {

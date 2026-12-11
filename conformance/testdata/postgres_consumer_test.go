@@ -11,16 +11,21 @@ import (
 	"testing"
 	"time"
 
+	"fmt"
 	"github.com/godeps/gopi"
 	"github.com/godeps/gopi/agent"
 	"github.com/godeps/gopi/ai"
+	"github.com/godeps/gopi/conversation"
 	"github.com/godeps/gopi/durable"
 	"github.com/godeps/gopi/mcp"
 	"github.com/godeps/gopi/session"
 	"github.com/godeps/gopi/skills"
+	"github.com/godeps/gopi/subagent"
 	"github.com/godeps/gopi/task"
 	"github.com/godeps/gopi/tools"
 	_ "github.com/jackc/pgx/v5/stdlib"
+	"net/http"
+	"net/http/httptest"
 )
 
 // Compile these entrypoints from an independent module, not an internal
@@ -28,6 +33,8 @@ import (
 var (
 	_ = agent.New
 	_ = ai.NewCatalog
+	_ = conversation.New
+	_ = subagent.New
 	_ = mcp.NewHTTP
 	_ = session.New
 	_ = skills.Load
@@ -179,5 +186,126 @@ func TestPostgresFencedTasks(t *testing.T) {
 		if e.Sequence != int64(i+1) {
 			t.Fatal("event gap")
 		}
+	}
+}
+
+func TestPostgresConversationOrdering(t *testing.T) {
+	dsn := os.Getenv("GOPI_POSTGRES_TEST_URL")
+	if dsn == "" {
+		t.Fatal("disposable DSN required")
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	db1, e := sql.Open("pgx", dsn)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer db1.Close()
+	db2, e := sql.Open("pgx", dsn)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer db2.Close()
+	a, e := durable.New(ctx, db1, "postgres")
+	if e != nil {
+		t.Fatal(e)
+	}
+	b, e := durable.New(ctx, db2, "postgres")
+	if e != nil {
+		t.Fatal(e)
+	}
+	c, e := conversation.New(ctx, a, durable.ConversationSpec{ID: "pg-thread", Binding: "b", Version: "conversation-v1"})
+	if e != nil {
+		t.Fatal(e)
+	}
+	d, e := conversation.Open(ctx, b, c.ID())
+	if e != nil {
+		t.Fatal(e)
+	}
+	first, e := c.Prompt(ctx, "1", gopi.Message{Role: gopi.RoleUser, Content: "first"})
+	if e != nil {
+		t.Fatal(e)
+	}
+	var wg sync.WaitGroup
+	for i := 2; i <= 6; i++ {
+		wg.Go(func() {
+			id := fmt.Sprint(i)
+			turn, e := d.FollowUp(ctx, id, gopi.Message{Role: gopi.RoleUser, Content: "input-" + id})
+			if e != nil || turn.State != "pending" {
+				t.Errorf("enqueue %v %v", turn, e)
+			}
+		})
+	}
+	wg.Wait()
+	turns, e := c.Turns(ctx, 0, 20)
+	if e != nil || len(turns) != 6 {
+		t.Fatalf("turns %v %v", len(turns), e)
+	}
+	for i, turn := range turns {
+		if turn.Sequence != int64(i+1) {
+			t.Fatal("non-contiguous inbox")
+		}
+	}
+	// Hold the original claim to prove the second pool cannot overtake it.
+	task0, lease, e := a.ClaimTask(ctx, "first", "conversation-v1", time.Second)
+	if e != nil || task0.ID != first.TaskID {
+		t.Fatal("wrong first task", e)
+	}
+	if _, _, e = b.ClaimTask(ctx, "other", "conversation-v1", time.Second); !errors.Is(e, durable.ErrNoTask) {
+		t.Fatal("overtaking", e)
+	}
+	// Commit a real loop result from an immutable request without an external model.
+	var req gopi.Request
+	if e = json.Unmarshal(task0.Request, &req); e != nil {
+		t.Fatal(e)
+	}
+	cp, e := a.OpenTaskRun(ctx, lease, durable.Options{Binding: task0.Binding})
+	if e != nil {
+		t.Fatal(e)
+	}
+	var calls atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Messages []struct{ Role, Content string }
+		}
+		if e := json.NewDecoder(r.Body).Decode(&in); e != nil {
+			http.Error(w, "invalid", 400)
+			return
+		}
+		n := calls.Add(1)
+		// Each new prompt must see every earlier committed user/assistant pair.
+		if len(in.Messages) != int(2*n-1) {
+			t.Errorf("context length=%d on call %d", len(in.Messages), n)
+		}
+		fmt.Fprintf(w, `{"choices":[{"message":{"role":"assistant","content":"answer-%d"},"finish_reason":"stop"}]}`, n)
+	}))
+	defer srv.Close()
+	runner, e := gopi.New(gopi.Config{Model: gopi.ModelConfig{Name: "fixture", BaseURL: srv.URL}})
+	if e != nil {
+		t.Fatal(e)
+	}
+	result, e := runner.RunDetailed(ctx, req, cp)
+	if e != nil {
+		t.Fatal(e)
+	}
+	raw, _ := json.Marshal(result)
+	if e = a.FinishTask(ctx, lease, durable.Succeeded, raw); e != nil {
+		t.Fatal(e)
+	}
+	w, e := task.New(task.Config{Store: b, WorkerID: "pool", Version: "conversation-v1", LeaseTTL: 2 * time.Second, Factory: func(_ context.Context, t durable.Task) (*gopi.Runner, durable.Options, error) {
+		return runner, durable.Options{Binding: t.Binding}, nil
+	}})
+	if e != nil {
+		t.Fatal(e)
+	}
+	for i := 1; i < len(turns); i++ {
+		out, e := w.RunOnce(ctx)
+		if e != nil || out.TaskID != turns[i].TaskID {
+			t.Fatalf("ordering %v %v", out.TaskID, e)
+		}
+	}
+	st, e := c.State(ctx)
+	if e != nil || len(st.Context.History) != 12 || st.ActiveTask != "" || calls.Load() != 6 {
+		t.Fatalf("state %v %v", st, e)
 	}
 }

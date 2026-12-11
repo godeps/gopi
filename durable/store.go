@@ -42,6 +42,11 @@ type Options struct {
 	Execute        Executor
 	ReconcileTool  ToolReconciler
 	ReconcileModel ModelReconciler
+	// ParallelRead is an explicit host classification of a tool intent as
+	// side-effect-free and independent of every other call in its batch.
+	// The executor must still authorize each invocation.
+	ParallelRead func(context.Context, ToolRef, gopi.ToolIntent) (bool, error)
+	MaxParallel  int
 }
 type Run struct {
 	s     *Store
@@ -63,7 +68,7 @@ func New(ctx context.Context, db *sql.DB, dialect string) (*Store, error) {
 		return nil, errors.New("gopi: SQL database and sqlite/postgres dialect required")
 	}
 	s := &Store{db: db, postgres: dialect == "postgres"}
-	for _, stmt := range strings.Split(schema+taskSchema, ";") {
+	for _, stmt := range strings.Split(schema+taskSchema+conversationSchema, ";") {
 		if strings.TrimSpace(stmt) != "" {
 			if _, err := db.ExecContext(ctx, stmt); err != nil {
 				return nil, err
@@ -97,6 +102,16 @@ func (s *Store) Open(ctx context.Context, id string, o Options) (*Run, error) {
 		if err := s.db.QueryRowContext(ctx, s.q("SELECT id FROM gopi_runs WHERE id=?"), o.ParentID).Scan(&parent); err != nil {
 			return nil, err
 		}
+	}
+	if strings.HasPrefix(id, "conversation:") || strings.HasPrefix(id, "child:") {
+		var n int
+		if err := s.db.QueryRowContext(ctx, s.q("SELECT count(*) FROM gopi_tasks WHERE id=?"), id).Scan(&n); err != nil {
+			return nil, err
+		}
+		if n != 0 {
+			return nil, ErrTaskLeaseRequired
+		}
+		return nil, ErrChanged
 	}
 	if _, err := s.db.ExecContext(ctx, s.q("INSERT INTO gopi_runs(id,binding,parent_id) VALUES(?,?,?) ON CONFLICT(id) DO NOTHING"), id, o.Binding, o.ParentID); err != nil {
 		return nil, err
@@ -250,6 +265,10 @@ func (r *Run) commitModel(ctx context.Context, step int, m gopi.ModelStep) error
 	})
 }
 func (r *Run) Tool(ctx context.Context, step, index int) (gopi.ToolResult, error) {
+	return r.tool(ctx, step, index, false)
+}
+
+func (r *Run) tool(ctx context.Context, step, index int, parallel bool) (gopi.ToolResult, error) {
 	var result gopi.ToolResult
 	var in gopi.ToolIntent
 	var state, raw, saved, operationID, modelRaw string
@@ -283,7 +302,13 @@ func (r *Run) Tool(ctx context.Context, step, index int) (gopi.ToolResult, error
 			return nil
 		}
 		var pending int
-		if e := tx.QueryRowContext(ctx, r.s.q("SELECT count(*) FROM gopi_tools WHERE run_id=? AND (step<? OR (step=? AND position<?)) AND state<>'done'"), r.id, step, step, index).Scan(&pending); e != nil {
+		order := "SELECT count(*) FROM gopi_tools WHERE run_id=? AND (step<? OR (step=? AND position<?)) AND state<>'done'"
+		args := []any{r.id, step, step, index}
+		if parallel {
+			order = "SELECT count(*) FROM gopi_tools WHERE run_id=? AND step<? AND state<>'done'"
+			args = []any{r.id, step}
+		}
+		if e := tx.QueryRowContext(ctx, r.s.q(order), args...).Scan(&pending); e != nil {
 			return e
 		}
 		if pending != 0 {
