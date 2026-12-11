@@ -3,6 +3,7 @@
 package gopi
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -168,18 +169,28 @@ func (r *Runner) generate(ctx context.Context, req Request) (ModelStep, error) {
 		if call.ID == "" || call.Function.Name == "" {
 			return ModelStep{}, errors.New("invalid model tool identity")
 		}
-		args := json.RawMessage(call.Function.Arguments)
-		if len(args) == 0 {
-			args = json.RawMessage("{}")
-		}
-		// A malformed argument is never allowed to reach a real tool. Preserve
-		// a valid JSON value so the host can settle the intent as a refusal.
-		if !json.Valid(args) {
-			args, _ = json.Marshal(string(args))
-		}
+		args := normalizeArgs(call.Function.Arguments)
 		out.Tools = append(out.Tools, ToolIntent{Name: call.Function.Name, Args: args})
 	}
 	return out, nil
+}
+
+// normalizeArgs keeps malformed arguments as a valid JSON string so a host
+// can settle the invalid intent without calling a real tool.
+func normalizeArgs(input string) json.RawMessage {
+	args := json.RawMessage(input)
+	if len(args) == 0 {
+		args = json.RawMessage("{}")
+	}
+	if !json.Valid(args) {
+		args, _ = json.Marshal(string(args))
+	}
+	return args
+}
+
+func sameArgs(a, b json.RawMessage) bool {
+	var x, y bytes.Buffer
+	return json.Compact(&x, a) == nil && json.Compact(&y, b) == nil && bytes.Equal(x.Bytes(), y.Bytes())
 }
 
 // Run resumes a turn by asking the checkpoint owner for every model step and
@@ -234,11 +245,15 @@ func (r *Runner) Run(ctx context.Context, req Request, cp Checkpoints) (string, 
 			return "", errors.New("tool budget exhausted")
 		}
 		remaining -= len(msg.ToolCalls)
-		req.History = append(req.History, msg)
+		ids := map[string]bool{}
 		for i, call := range msg.ToolCalls {
-			if call.Function.Name != saved.Tools[i].Name {
+			if call.ID == "" || ids[call.ID] || call.Function.Name == "" || call.Function.Name != saved.Tools[i].Name || !sameArgs(normalizeArgs(call.Function.Arguments), saved.Tools[i].Args) {
 				return "", fmt.Errorf("tool intent mismatch at %d/%d", step, i)
 			}
+			ids[call.ID] = true
+		}
+		req.History = append(req.History, msg)
+		for i, call := range msg.ToolCalls {
 			result, err := cp.Tool(ctx, step, i)
 			if err != nil {
 				return "", err
