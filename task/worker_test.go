@@ -84,3 +84,40 @@ func TestWorkerBlocksUnknownAndResumesWithoutRedispatch(t *testing.T) {
 	require.Equal(t, "recovered", out.Result.Final.Content)
 	require.EqualValues(t, 1, calls.Load())
 }
+
+func TestServePoolRunsIndependentTasksAndStops(t *testing.T) {
+	var calls atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		fmt.Fprint(w, `{"choices":[{"message":{"role":"assistant","content":"done"},"finish_reason":"stop"}]}`)
+	}))
+	defer server.Close()
+	s, db, err := durable.OpenSQLite(t.Context(), filepath.Join(t.TempDir(), "pool.db"))
+	require.NoError(t, err)
+	defer db.Close()
+	for i := 0; i < 8; i++ {
+		_, err = task.SubmitAgent(t.Context(), s, durable.TaskSpec{ID: fmt.Sprintf("task-%d", i), Binding: "fixture", Version: "pool-v1"}, gopi.Request{})
+		require.NoError(t, err)
+	}
+	w, err := task.New(task.Config{Store: s, WorkerID: "pool", Version: "pool-v1", LeaseTTL: 2 * time.Second, Factory: func(_ context.Context, t durable.Task) (*gopi.Runner, durable.Options, error) {
+		r, e := gopi.New(gopi.Config{Model: gopi.ModelConfig{Name: "fixture", BaseURL: server.URL}})
+		return r, durable.Options{Binding: t.Binding}, e
+	}})
+	require.NoError(t, err)
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	var completed atomic.Int32
+	err = w.Serve(ctx, task.ServeOptions{Concurrency: 3, PollInterval: 10 * time.Millisecond, OnOutcome: func(o task.Outcome, e error) {
+		if e != nil || o.State != durable.Succeeded {
+			t.Errorf("unexpected task outcome %v %v", o.State, e)
+			cancel()
+			return
+		}
+		if completed.Add(1) == 8 {
+			cancel()
+		}
+	}})
+	require.ErrorIs(t, err, context.Canceled)
+	require.EqualValues(t, 8, completed.Load())
+	require.EqualValues(t, 8, calls.Load())
+}
