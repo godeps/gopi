@@ -69,7 +69,7 @@ func New(ctx context.Context, db *sql.DB, dialect string) (*Store, error) {
 		return nil, errors.New("gopi: SQL database and sqlite/postgres dialect required")
 	}
 	s := &Store{db: db, postgres: dialect == "postgres"}
-	for _, stmt := range strings.Split(schema+taskSchema+conversationSchema+contextSchema, ";") {
+	for _, stmt := range strings.Split(schema+taskSchema+conversationSchema+contextSchema+cancelSchema+compactionSchema+billingSchema, ";") {
 		if strings.TrimSpace(stmt) != "" {
 			if _, err := db.ExecContext(ctx, stmt); err != nil {
 				return nil, err
@@ -183,6 +183,9 @@ func (r *Run) Model(ctx context.Context, step int, request json.RawMessage, gene
 			return nil
 		}
 		if !errors.Is(e, sql.ErrNoRows) {
+			return e
+		}
+		if e = r.checkCancellation(ctx, tx); e != nil {
 			return e
 		}
 		var n, pending int
@@ -302,6 +305,9 @@ func (r *Run) tool(ctx context.Context, step, index int, parallel bool) (gopi.To
 		}
 		if state != "pending" {
 			return nil
+		}
+		if e = r.checkCancellation(ctx, tx); e != nil {
+			return e
 		}
 		var pending int
 		order := "SELECT count(*) FROM gopi_tools WHERE run_id=? AND (step<? OR (step=? AND position<?)) AND state<>'done'"

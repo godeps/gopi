@@ -7,18 +7,20 @@ persistent execution, session/context management, explicit tool authorization,
 Skills and MCP integration. It can run inside a Go application, or independently
 using a SQL-backed task store, durable conversation inbox and bounded worker pool.
 
-**Current release: [v0.4.0](https://github.com/godeps/gopi/tree/v0.4.0).**
-The SDK is pre-1.0. Stable production interfaces and TypeScript Pi parity are
+**Current release candidate: [v1.0.0-rc.1](https://github.com/godeps/gopi/tree/v1.0.0-rc.1).**
+The last non-prerelease release is v0.4.0. The final v1.0 gate remains open. Stable production interfaces and TypeScript Pi parity are
 tracked in [issue #1](https://github.com/godeps/gopi/issues/1).
 
 GoPi is derived from Phi v0.30.5 under the MIT license. Its design also follows
 TypeScript Pi's separation of AI, Agent Core, Harness and Durable execution.
-The native standalone CLI is cmd/gopi. The inherited Phi CLI remains a
-legacy consumer and is not the definition of the GoPi SDK.
+The native standalone interactive CLI is cmd/gopi and uses the public SDK.
+The inherited Phi TUI remains a separate legacy consumer; feature-equivalent
+TUI migration is not claimed.
 
 ## Why GoPi
 
 - Native Go integration without a Node.js runtime or an agent subprocess.
+  JavaScript compatibility is an optional host-provisioned QuickJS carrier.
 - One provider implementation for independent AI calls and the SDK agent loop.
 - SQL checkpoints, stable effect identities, fenced worker leases and replay.
 - SQLite for local execution; PostgreSQL for shared multi-worker execution.
@@ -34,17 +36,17 @@ flowchart TD
   Host["Host-owned Checkpoints and authorization"]
   Agent["agent: turn lifecycle"]
   Core["gopi: shared agent loop, messages, events, usage"]
-  AI["ai: provider/model catalog and protocols"]
-  Model["OpenAI / Responses / Anthropic / Gemini"]
+  AI["ai: provider/model catalog and explicit Source"]
+  Model["OpenAI / Responses / Anthropic / Gemini / PXB / custom"]
   Session["session: JSONL history, fork, compaction"]
-  Resources["tools / skills / mcp HTTP + stdio / extension PXB"]
-  Code["codemode: bounded tool composition"]
-  Telemetry["telemetry: usage receipts, pricing, OTel"]
+  Resources["tools / workspace / skills / MCP / PXB"]
+  Code["codemode: plans / host-owned JS sandbox / replay"]
+  Telemetry["telemetry: usage, verified charge receipts, OTel"]
   Temporal["scheduler/temporal: optional workflow adapter"]
   Conversation["conversation: persistent ordered inbox and history"]
   Subagent["subagent: explicit child scope and lifecycle"]
   Task["task: RunOnce / bounded worker pool"]
-  Durable["durable: tasks, signals, leases, effect receipts"]
+  Durable["durable: tasks, cancellation, leases, context, receipts"]
   SQL["SQLite / PostgreSQL"]
   Apps --> Agent --> Core
   Apps --> Task --> Core
@@ -72,22 +74,23 @@ host. JSONL history is not the SQL effect ledger.
 | Package | Responsibilities |
 | --- | --- |
 | `github.com/godeps/gopi` | Ordered agent loop, checkpoint contract, detailed result and events |
-| `ai` | Independent completion, streaming, compaction and provider/model registry |
+| `ai` | Independent completion, streaming, compaction, model registry and caller-owned Source |
 | `agent` | Single active turn, cancellation, wait and step-bound steering |
-| `durable` | SQL checkpoints, fenced tasks, signals, sleep, parent/child relationships and event log |
+| `durable` | SQL checkpoints, fenced tasks, cancellation barriers, signals, compaction and billing receipts |
 | `task` | RunOnce and bounded worker pool with lease renewal, reconciliation and result commit |
 | `conversation` | Durable FIFO, committed history, atomic next-turn admission, SQL context compaction and model switching |
 | `subagent` | Explicitly authorized, fenced child creation, model-facing spawn/wait/status and durable wake |
 | `session` | Single-writer JSONL session, full history, context, fork and compaction |
 | `tools` | Explicit roster, argument validation, authorization and dispatch |
+| `tools/workspace` | Explicitly scoped read/list and digest-checked write/edit with verifiable receipts |
 | `skills` | Explicit read-only catalog and bounded resource access |
 | `mcp` | HTTP and host-provisioned stdio discovery and authorized structured tool calls |
-| `extension` | Host-controlled middleware and authorized PXB tool connections |
+| `extension` | Host-controlled middleware and authorized PXB tools, model sources, commands and lifecycle events |
 | `ext/go` and `ext/go/pxb` | In-module Go extension author SDK and PXB wire protocol |
 | `scheduler/temporal` | Optional Temporal workflow/activity adapter over exact SQL task IDs |
-| `codemode` | Deterministic bounded declarative tool plans and receipt references |
+| `codemode` | Deterministic tool plans and host-supplied JavaScript sandbox with durable call/output checkpoints |
 | `telemetry` | Explicit OTel observer and usage-based cost estimation |
-| `cmd/gopi` | Standalone SQLite-backed task CLI and newline-delimited JSON RPC |
+| `cmd/gopi` | Interactive SQLite-backed chat, coding workspace, tasks and newline-delimited JSON RPC |
 
 ## Installation
 
@@ -96,7 +99,7 @@ environment; do not embed tokens in source or command lines.
 
 ```sh
 export GOPRIVATE=github.com/godeps/*
-go get github.com/godeps/gopi@v0.4.0
+go get github.com/godeps/gopi@v1.0.0-rc.1
 ```
 
 Go 1.26.3 or newer is required by the module. The release was verified with
@@ -193,8 +196,9 @@ stable ID and input order. Conversation model/tool configuration is pinned;
 the host may compact SQL context or switch the pinned model binding/version
 at an idle, unpaused, empty-inbox boundary using an optimistic context digest.
 Original committed history remains queryable. Retained normalized messages
-have obsolete provider continuation state removed. Summary generation is one
-explicit model attempt; hosts reconcile ambiguous billing themselves.
+have obsolete provider continuation state removed. Summary generation uses a pre-dispatch ledger, pins the snapshot and model
+binding, and never reissues a claimed attempt. Use CompactDurable for an
+explicit summary binding and receipt reconciliation.
 The current implementation stores full request snapshots for replay and has
 not been optimized for unbounded conversation storage.
 
@@ -252,9 +256,12 @@ stateDiagram-v2
 - A lease cannot retract an already-dispatched external request. External
   systems still need idempotency and reliable reconciliation.
 
-Cancellation is cooperative for running work. `CancelTask` only cancels
-eligible non-running tasks with settled effects. These primitives are not
-a multi-tenant authorization system.
+Cancellation is cooperative for running work. `RequestCancellation`
+commits an idempotent barrier against new effects. Already-claimed effects
+can settle or reconcile; an unknown effect prevents terminal cancellation.
+`CancelTask` remains the immediate non-running cancellation primitive.
+Child cancellation is explicit, not an automatic recursive revocation.
+These primitives are not a multi-tenant authorization system.
 
 ## Sessions, tools and resources
 
@@ -270,8 +277,11 @@ validates response identity, does not follow redirects, and authorizes every
 tool call. MCP stdio and PXB extensions accept an explicitly host-provisioned
 duplex stream; the host owns process launch, isolation, environment and
 cleanup. The PXB library connection exposes registered tools and denies
-peer-initiated host requests. The full legacy extension UI, command and
-model-interception surface is not yet unified with the public durable SDK.
+peer-initiated host requests. `ModelSource` routes extension-owned models
+through the public Runner; `CallCommand` and `Emit` require explicit host
+authorization. A command Submit value is a proposal, never an implicit turn.
+The full legacy TUI, UI interception and package installation surface
+is not unified with the public durable SDK.
 No shell, arbitrary filesystem, process or plugin is automatically enabled.
 
 ## Standalone CLI and RPC
@@ -291,14 +301,28 @@ returns its existing result. `cancel` and `resume` are explicit state
 operations. A blocked task is not silently reissued. Inspect the returned
 task state; successful CLI transport does not imply model success.
 The CLI deliberately starts with an empty tool roster and never discovers
-ambient credentials, plugins or shell access.
+ambient credentials, plugins or shell access. A host can expose an explicit
+workspace, read-only by default, and opt into digest-checked write/edit.
+
+```sh
+./gopi chat --db /path/outside/workspace/agent.db --id coding-1 \
+  --endpoint http://127.0.0.1:8080 --model my-model --account local \
+  --workspace /path/to/trusted/repo --write
+```
+
+Use /history, /status, /work, /resume and /quit. The same conversation ID
+retains history across invocations. The workspace adapter rejects symlink
+paths, reserved metadata paths, oversized files and stale digests. The
+caller must own the workspace and prevent hostile concurrent changes;
+it is not an OS sandbox. The adapter never exposes a shell. Use send
+with an explicit --input-id for idempotent scripted conversation input.
 
 ```sh
 printf '%s\n' '{"method":"status","id":"greeting-1"}' | ./gopi rpc --db agent.db
 ```
 
 RPC is a local stdio JSON-line interface, not a network server. The trusted
-caller owns database access. The legacy interactive Phi CLI remains separate.
+caller owns database access. The legacy interactive Phi TUI remains separate.
 
 ## Optional Temporal orchestration
 
@@ -317,8 +341,16 @@ at most 64 steps. A JSON argument may reference an earlier receipt with
 `{"$receipt":0,"$pointer":"/field"}`. The plan and resolved arguments become
 immutable synthetic checkpoints before dispatch through the ordinary
 authorized tool path. Failure/uncertainty stops the plan. This is a bounded
-declarative composition engine, not an arbitrary JavaScript, Go or shell
-interpreter; the full TypeScript Pi Code Mode surface is not claimed.
+declarative composition engine. `codemode.RunScript` additionally accepts an
+explicit `Sandbox` implementation. `StreamSandbox` uses a host-provisioned
+JSONL carrier. The optional pinned QuickJS/WASM adapter at
+[conformance/pi/sandbox/quickjs.mjs](conformance/pi/sandbox/quickjs.mjs)
+executes JavaScript with bounded memory/time and only the caller's tool roster.
+GoPi checkpoints each ordinal, script identity and resolved argument before
+dispatch, and also checkpoints final output. Recovery re-executes the script
+and reuses completed receipts; divergent traces fail closed. This is not
+an arbitrary VM instruction snapshot or full TypeScript Code Mode parity.
+No executable is implicitly launched by the Go SDK.
 
 ## Observability and durability boundaries
 
@@ -328,7 +360,10 @@ cost using caller-supplied, versioned token prices and reports coverage.
 `telemetry.NewObserver` records content-free events and durations through
 caller-owned OTel instruments; no exporter starts implicitly. Logical usage
 totals and event observations are not provider billing receipts. Replay does
-not add another committed usage observation.
+not add another committed usage observation. `RecordBillingReceipt` records
+caller-verified provider invoice/charge evidence, keyed by provider, account
+and receipt ID, including an unresolved model step. Conflicting evidence is
+rejected; actual invoice discovery and verification remain host-owned.
 The task event log is cursor-addressable and committed in SQL; stream deltas
 are not. The standalone task store, SQL conversation history and model/tool ledger share one database.
 Conversation success, terminal task event and next-turn admission are atomic.
@@ -337,7 +372,7 @@ and any external operation authorization.
 
 ## Current capability matrix
 
-| Capability | v0.4.0 status |
+| Capability | v1.0.0-rc.1 status |
 | --- | --- |
 | AI protocols, explicit catalog, model streaming | Implemented |
 | Ordered Agent Core and detailed results | Implemented |
@@ -351,13 +386,14 @@ and any external operation authorization.
 | Safe parallel read-tool batches | Implemented: explicit all-read classification only |
 | Durable subagent orchestration | Implemented: host-scoped model-facing spawn/wait/status |
 | SQL context compaction and model switching | Implemented: explicit idle-boundary CAS and preserved history |
-| Public extension/PXB | Implemented: authorized tools and deny-only middleware; full legacy UI/model extension parity pending |
+| Public extension/PXB | Implemented: authorized tools, model Source, commands and events; legacy TUI/interception parity pending |
 | Local scheduler / worker pool | Implemented: caller-driven bounded Serve |
 | Temporal adapter | Implemented: exact-task activities and child workflows; live-service smoke verified |
-| Standalone CLI/RPC | Implemented: local task operations, empty default tool roster; interactive CLI unification pending |
-| Code Mode | Implemented: bounded declarative tool composition; arbitrary-code compatibility not claimed |
-| Pricing/OTel | Implemented: logical receipts, price estimates, explicit observer; billing reconciliation remains host-owned |
-| Cross-language Pi parity | Open: pinned upstream comparative suite not executed |
+| Standalone CLI/RPC | Implemented: interactive persistent chat, task operations, scoped coding tools |
+| Code Mode | Implemented: deterministic plans, optional real QuickJS adapter, nested receipt replay |
+| Pricing/OTel | Implemented: logical usage, price estimates, verified external charge records and explicit observer |
+| Durable cancellation/compaction | Implemented: barriers, pre-dispatch summary ledger and reconciliation |
+| Cross-language Pi parity | Six executed common scenarios against actual TS Pi v1.9.1; full upstream suite not claimed |
 | Synthetic long-run SQL conversation | See v0.3 acceptance evidence |
 
 ## Roadmap to v1.0
@@ -377,10 +413,17 @@ SDK version until an explicit compatibility, deployment and live-chat gate.
 
 ```sh
 go test ./...
-go test -race ./ ./ai ./agent ./durable ./task ./session ./conversation ./subagent ./tools ./skills ./mcp ./extension ./codemode ./telemetry ./scheduler/temporal ./cmd/gopi
+go test -race ./ ./ai ./agent ./durable ./task ./session ./conversation ./subagent ./tools ./tools/workspace ./skills ./mcp ./extension ./codemode ./telemetry ./scheduler/temporal ./cmd/gopi ./conformance
 CGO_ENABLED=0 go build ./ ./examples/sdk ./cmd/gopi
 go run ./examples/sdk
 ```
+
+Release candidate acceptance: 106 Go test-bearing packages passed, 18 Race
+packages passed, CGO-disabled build and offline SDK example passed. Actual
+TS Pi v1.9.1 (commit 85d8aa1104042064da11f68c1f77cbd931dbb769) matched six
+normalized scenarios, including SQLite FIFO close/reopen. The optional
+QuickJS test executed two tools and replayed without duplicate dispatch.
+See [candidate evidence](docs/sdk-v1-rc1-acceptance.md) for exact scope.
 
 v0.4.0 acceptance: 104 test-bearing packages passed, 16 package Race checks
 passed, CGO-disabled build and standalone SDK example passed, PostgreSQL 16
@@ -394,7 +437,9 @@ and the subprocess-exit recovery test resumed without a second model call.
 A 1,000-turn synthetic SQLite conversation completed with 2,000 committed
 messages (74.85 s in this run). See [v0.3 acceptance notes](docs/sdk-v030-acceptance.md).
 The v0.2.0 baseline is documented in [prior acceptance notes](docs/sdk-v020-acceptance.md).
-Synthetic model fixtures verify runtime semantics, not LLM quality.
+Synthetic model fixtures verify runtime semantics, not LLM quality. The full
+upstream suite, real-model recall quality, native platform runs and controlled
+Hobby deployment are separate release gates.
 
 The [PostgreSQL external consumer fixture](conformance/testdata/postgres_consumer_test.go)
 requires a disposable database and pgx/v5; do not point it at application data.

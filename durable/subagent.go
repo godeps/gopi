@@ -35,6 +35,9 @@ func (s *Store) SpawnChild(ctx context.Context, l Lease, spec ChildSpec) (Task, 
 		if e := s.fence(ctx, tx, l); e != nil {
 			return e
 		}
+		if e := s.checkCancellation(ctx, tx, l.TaskID); e != nil {
+			return e
+		}
 		return s.submitTask(ctx, tx, TaskSpec{ID: ChildTaskID(l.TaskID, spec.Key), ParentID: l.TaskID, Binding: spec.Binding, Version: spec.Version, Request: spec.Request}, &child)
 	})
 	if err != nil {
