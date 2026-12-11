@@ -12,6 +12,7 @@ import (
 
 	"github.com/godeps/gopi"
 	"github.com/godeps/gopi/durable"
+	"github.com/godeps/gopi/ext/go/pxb"
 	"github.com/godeps/gopi/internal/extension/transport/stdio"
 )
 
@@ -52,6 +53,9 @@ type PXBConfig struct {
 	Name, SessionID string
 	Stream          io.ReadWriteCloser
 	Authorize       Authorize
+	// Notifications is an optional caller-owned buffered UI channel.
+	// Saturated messages are dropped; it must not be closed while attached.
+	Notifications chan<- pxb.NotifyMsg
 }
 type PXB struct {
 	peer      *stdio.Transport
@@ -66,7 +70,7 @@ func AttachPXB(ctx context.Context, c PXBConfig) (*PXB, error) {
 	if strings.TrimSpace(c.Name) == "" || c.Stream == nil || c.Authorize == nil {
 		return nil, errors.New("explicit PXB connection and authorization required")
 	}
-	peer, err := stdio.Attach(ctx, c.Name, c.SessionID, c.Stream)
+	peer, err := stdio.AttachWithNotifications(ctx, c.Name, c.SessionID, c.Stream, c.Notifications)
 	if err != nil {
 		return nil, err
 	}
@@ -109,10 +113,10 @@ func (x *PXB) Execute(ctx context.Context, ref durable.ToolRef, in gopi.ToolInte
 	if !allow {
 		return gopi.ToolResult{Failed: true}, nil
 	}
-	res, err := x.peer.CallTool(ctx, in.Name, in.Args)
+	res, err := x.peer.CallToolReceipt(ctx, in.Name, in.Args)
 	if err != nil {
 		return gopi.ToolResult{}, err
 	}
-	return gopi.ToolResult{Content: res.Content}, nil
+	return gopi.ToolResult{Content: res.Content, Failed: res.IsError}, nil
 }
 func (x *PXB) Close() error { return x.peer.Close() }

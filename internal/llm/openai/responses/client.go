@@ -128,7 +128,7 @@ func Stream(
 		}
 		defer httpResp.Body.Close()
 
-		processStream(httpResp.Body, yield)
+		processStreamStrict(httpResp.Body, llm.IsSingleAttempt(ctx), yield)
 	}
 }
 
@@ -168,6 +168,11 @@ type streamEvent struct {
 }
 
 func processStream(body io.Reader, yield func(core.StreamEvent, error) bool) {
+	processStreamStrict(body, false, yield)
+}
+func processStreamStrict(body io.Reader, strict bool, yield func(core.StreamEvent, error) bool) {
+	completed := false
+
 	var (
 		text      strings.Builder
 		reasoning strings.Builder
@@ -302,6 +307,7 @@ func processStream(body io.Reader, yield func(core.StreamEvent, error) bool) {
 			}
 
 		case "response.completed":
+			completed = true
 			if ev.Response != nil && ev.Response.Usage != nil {
 				u := ev.Response.Usage
 				// input_tokens includes the cached input, so cached tokens are
@@ -330,7 +336,7 @@ func processStream(body io.Reader, yield func(core.StreamEvent, error) bool) {
 			yield(core.StreamEvent{}, errors.New(msg))
 			return
 
-		case "response.failed":
+		case "response.failed", "response.incomplete", "response.cancelled":
 			msg := "Unknown error (no error details in response)"
 			if ev.Response != nil {
 				if e := ev.Response.Error; e != nil {
@@ -344,5 +350,9 @@ func processStream(body io.Reader, yield func(core.StreamEvent, error) bool) {
 		}
 	}
 
+	if strict && !completed {
+		yield(core.StreamEvent{}, errors.New("incomplete Responses assistant response"))
+		return
+	}
 	yield(llm.AssistantDone(text.String(), strings.TrimSpace(reasoning.String()), toolCalls, usage), nil)
 }
