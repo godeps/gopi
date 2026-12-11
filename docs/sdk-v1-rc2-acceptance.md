@@ -49,3 +49,12 @@ provider invoice API.
 The full upstream suite, legacy TUI SQL persistence migration, actual
 provider charge/invoice matching, and broader model quality are not
 claimed complete.
+
+## Final CI and Hobby integration evidence
+
+- Manual CI run [48730971433](https://github.com/godeps/gopi/actions/runs/48730971433): all four jobs succeeded on candidate code c339faf, including native Linux/macOS/Windows and actual upstream Pi comparisons. The released rc.2 code is merged at ae8a8b4 (PR #8).
+- A downstream host verified the published module with PostgreSQL and integration tests.
+- Downstream deployment passed health and readiness checks.
+- Post-deployment checks verified delivery, reconnect and deduplication.
+
+This closes the scoped Hobby deployment and live-chat gate for rc.2. It does not close the full upstream test-suite, legacy TUI SQL migration/full extension compatibility, actual provider invoice verification or broader live-model quality gates. The release remains v1.0.0-rc.2; no stable v1.0.0 tag has been asserted.
