@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/util/githubrelease"
+	"github.com/godeps/gopi/internal/util/githubrelease"
 )
 
 func TestFindReleaseAssetUsesCandidateOrder(t *testing.T) {

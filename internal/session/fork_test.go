@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/core"
+	"github.com/godeps/gopi/internal/core"
 )
 
 // forkSource builds a persisted session with one user/assistant round so the

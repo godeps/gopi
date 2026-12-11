@@ -6,7 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 
-	"github.com/pulseaiclub/phi/internal/util/platform"
+	"github.com/godeps/gopi/internal/util/platform"
 )
 
 // GlobalLayout describes the global phi home directory (~/.phi).

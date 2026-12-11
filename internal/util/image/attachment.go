@@ -4,7 +4,7 @@ import (
 	"encoding/base64"
 	"path/filepath"
 
-	"github.com/pulseaiclub/phi/internal/core"
+	"github.com/godeps/gopi/internal/core"
 )
 
 // Attachment is a pending image: display label plus raw bytes for the model.

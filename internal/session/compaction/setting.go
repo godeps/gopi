@@ -3,8 +3,8 @@ package compaction
 import (
 	"slices"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/session"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/session"
 )
 
 // Settings configures compaction: whether it is enabled and the token

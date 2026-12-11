@@ -1,15 +1,15 @@
 package tools
 
 import (
-	"github.com/pulseaiclub/phi/internal/mcp"
-	"github.com/pulseaiclub/phi/internal/tools/bashtool"
-	"github.com/pulseaiclub/phi/internal/tools/edittool"
-	"github.com/pulseaiclub/phi/internal/tools/findtool"
-	"github.com/pulseaiclub/phi/internal/tools/greptool"
-	"github.com/pulseaiclub/phi/internal/tools/lstool"
-	"github.com/pulseaiclub/phi/internal/tools/readtool"
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
-	"github.com/pulseaiclub/phi/internal/tools/writetool"
+	"github.com/godeps/gopi/internal/mcp"
+	"github.com/godeps/gopi/internal/tools/bashtool"
+	"github.com/godeps/gopi/internal/tools/edittool"
+	"github.com/godeps/gopi/internal/tools/findtool"
+	"github.com/godeps/gopi/internal/tools/greptool"
+	"github.com/godeps/gopi/internal/tools/lstool"
+	"github.com/godeps/gopi/internal/tools/readtool"
+	"github.com/godeps/gopi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/tools/writetool"
 )
 
 // DefaultTools returns the built-in agent tool set. mcpPool wires ls/read/write

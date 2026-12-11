@@ -5,7 +5,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/pulseaiclub/phi/internal/core"
+	"github.com/godeps/gopi/internal/core"
 )
 
 // Apply returns a new snapshot with ev applied (immutable reducer).

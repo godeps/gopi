@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pulseaiclub/phi/internal/util"
+	"github.com/godeps/gopi/internal/util"
 )
 
 // maxAPIErrorBodyChars caps the raw-body fallback in FormatAPIError so a

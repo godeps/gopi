@@ -3,8 +3,8 @@ package block
 import (
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/text"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/text"
 )
 
 // shellHighlightLimit bounds the memo; a full session can stream hundreds of

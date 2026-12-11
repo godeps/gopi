@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/tui/configui"
+	"github.com/godeps/gopi/internal/tui/configui"
 )
 
 func modelIDs(models []configui.ModelInfo) []string {

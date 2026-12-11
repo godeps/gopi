@@ -9,10 +9,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/components/listpicker"
-	"github.com/pulseaiclub/phi/internal/components/listrows"
-	"github.com/pulseaiclub/phi/internal/components/toast"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/components/listpicker"
+	"github.com/godeps/gopi/internal/components/listrows"
+	"github.com/godeps/gopi/internal/components/toast"
+	"github.com/godeps/gopi/internal/tui/controller"
 )
 
 // recordingSkillComposer is the skillComposer stub: it records attached skills

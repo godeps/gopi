@@ -13,12 +13,12 @@ import (
 	"github.com/stretchr/testify/require"
 
 	ext "github.com/pulseaiclub/phi/ext/go"
-	domain "github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/extension"
-	"github.com/pulseaiclub/phi/internal/extension/core"
-	"github.com/pulseaiclub/phi/internal/job"
-	"github.com/pulseaiclub/phi/internal/session"
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
+	domain "github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/extension"
+	"github.com/godeps/gopi/internal/extension/core"
+	"github.com/godeps/gopi/internal/job"
+	"github.com/godeps/gopi/internal/session"
+	"github.com/godeps/gopi/internal/tools/tooldef"
 )
 
 func loadExt(t *testing.T, host core.HostConfig, mainGo string) *core.Runner {

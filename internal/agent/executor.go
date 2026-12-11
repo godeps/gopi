@@ -8,10 +8,10 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/extension"
-	"github.com/pulseaiclub/phi/internal/session"
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/extension"
+	"github.com/godeps/gopi/internal/session"
+	"github.com/godeps/gopi/internal/tools/tooldef"
 )
 
 // ToolCanceledResult is returned to the model when a user cancels a tool call.

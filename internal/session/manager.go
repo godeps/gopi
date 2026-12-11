@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/core"
+	"github.com/godeps/gopi/internal/core"
 )
 
 // Manager is the single source of truth for session messages.

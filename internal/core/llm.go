@@ -18,6 +18,8 @@ type ToolDefinition struct {
 
 // FunctionParameters describes the JSON object accepted by a function tool.
 type FunctionParameters struct {
+	// Raw preserves the full host-provided JSON Schema, including constraints.
+	Raw        json.RawMessage `json:"-"`
 	Type       string
 	Properties Object
 	Required   []string

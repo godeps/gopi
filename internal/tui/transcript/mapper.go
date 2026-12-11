@@ -3,12 +3,12 @@ package transcript
 import (
 	"strings"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/block"
-	"github.com/pulseaiclub/phi/internal/components/status"
-	"github.com/pulseaiclub/phi/internal/job"
-	"github.com/pulseaiclub/phi/internal/session"
-	"github.com/pulseaiclub/phi/internal/tools/agenttool"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/block"
+	"github.com/godeps/gopi/internal/components/status"
+	"github.com/godeps/gopi/internal/job"
+	"github.com/godeps/gopi/internal/session"
+	"github.com/godeps/gopi/internal/tools/agenttool"
 )
 
 // Mapper converts session.Snapshot items into transcript widgets.

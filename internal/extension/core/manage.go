@@ -5,9 +5,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/pulseaiclub/phi/internal/debuglog"
+	"github.com/godeps/gopi/internal/debuglog"
 
-	"github.com/pulseaiclub/phi/internal/extension/loader"
+	"github.com/godeps/gopi/internal/extension/loader"
 )
 
 // Every topology mutation goes through the same three steps: reserve or release

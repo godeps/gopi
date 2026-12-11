@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"github.com/pulseaiclub/phi/internal/util/platform"
+	"github.com/godeps/gopi/internal/util/platform"
 )
 
 // Materialize writes a PXB extension module under dir and builds its binary.

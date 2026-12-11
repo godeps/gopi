@@ -6,8 +6,8 @@ import (
 
 	cli "github.com/pulseaiclub/pli"
 
-	"github.com/pulseaiclub/phi/internal/util/update"
-	"github.com/pulseaiclub/phi/internal/version"
+	"github.com/godeps/gopi/internal/util/update"
+	"github.com/godeps/gopi/internal/version"
 )
 
 var updateCommand = cli.Command{

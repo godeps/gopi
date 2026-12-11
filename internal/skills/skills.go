@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/pulseaiclub/phi/internal/debuglog"
-	"github.com/pulseaiclub/phi/internal/urls"
+	"github.com/godeps/gopi/internal/debuglog"
+	"github.com/godeps/gopi/internal/urls"
 )
 
 const (

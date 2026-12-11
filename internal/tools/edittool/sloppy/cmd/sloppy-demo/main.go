@@ -13,7 +13,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/pulseaiclub/phi/internal/tools/edittool/sloppy"
+	"github.com/godeps/gopi/internal/tools/edittool/sloppy"
 )
 
 const demoPayload = `*** SM:EDIT a.ts

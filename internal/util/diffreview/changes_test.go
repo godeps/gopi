@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/util/gitx"
+	"github.com/godeps/gopi/internal/util/gitx"
 )
 
 func TestLoadChangeLiteralPaths(t *testing.T) {

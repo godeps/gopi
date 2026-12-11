@@ -1,12 +1,12 @@
 package commands
 
 import (
-	"github.com/pulseaiclub/phi/internal/components/listpicker"
-	"github.com/pulseaiclub/phi/internal/components/palette"
-	"github.com/pulseaiclub/phi/internal/session"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
-	"github.com/pulseaiclub/phi/internal/tui/transcript"
-	"github.com/pulseaiclub/phi/internal/util/gitx"
+	"github.com/godeps/gopi/internal/components/listpicker"
+	"github.com/godeps/gopi/internal/components/palette"
+	"github.com/godeps/gopi/internal/session"
+	"github.com/godeps/gopi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/tui/transcript"
+	"github.com/godeps/gopi/internal/util/gitx"
 )
 
 // BuiltinComposer is the composer surface builtin domains need.

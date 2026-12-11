@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/util/filesearch"
+	"github.com/godeps/gopi/internal/util/filesearch"
 )
 
 func requireFD(t *testing.T) {

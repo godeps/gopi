@@ -5,13 +5,13 @@ import (
 	"iter"
 	"net/http"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/llm"
-	"github.com/pulseaiclub/phi/internal/llm/anthropic"
-	"github.com/pulseaiclub/phi/internal/llm/gemini"
-	"github.com/pulseaiclub/phi/internal/llm/openai"
-	"github.com/pulseaiclub/phi/internal/llm/openai/responses"
-	"github.com/pulseaiclub/phi/internal/util"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/llm"
+	"github.com/godeps/gopi/internal/llm/anthropic"
+	"github.com/godeps/gopi/internal/llm/gemini"
+	"github.com/godeps/gopi/internal/llm/openai"
+	"github.com/godeps/gopi/internal/llm/openai/responses"
+	"github.com/godeps/gopi/internal/util"
 )
 
 // Client talks to the configured LLM endpoint: OpenAI chat-completions by
@@ -26,8 +26,16 @@ type Client struct {
 
 // NewClient builds a streaming chat client.
 func NewClient(cfg core.ModelConfig, hooks Hooks, tools []core.ToolDefinition, systemPrompt string) *Client {
+	return NewClientWithHTTPClient(cfg, hooks, tools, systemPrompt, nil)
+}
+
+// NewClientWithHTTPClient allows a service to enforce its transport policy.
+func NewClientWithHTTPClient(cfg core.ModelConfig, hooks Hooks, tools []core.ToolDefinition, systemPrompt string, hc *http.Client) *Client {
+	if hc == nil {
+		hc = util.DefaultHTTPClient()
+	}
 	return &Client{
-		httpClient: util.DefaultHTTPClient(),
+		httpClient: hc,
 		cfg:        cfg,
 		hooks:      hooks,
 		tools:      tools,

@@ -6,12 +6,12 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/extension/loader"
+	"github.com/godeps/gopi/internal/extension/loader"
 
-	"github.com/pulseaiclub/phi/internal/components/palette"
-	"github.com/pulseaiclub/phi/internal/components/toast"
-	"github.com/pulseaiclub/phi/internal/debuglog"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/components/palette"
+	"github.com/godeps/gopi/internal/components/toast"
+	"github.com/godeps/gopi/internal/debuglog"
+	"github.com/godeps/gopi/internal/tui/controller"
 )
 
 // extComposer updates the palette command list.

@@ -6,13 +6,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"iter"
 	"net/http"
 	"strings"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/llm"
-	"github.com/pulseaiclub/phi/internal/util"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/llm"
+	"github.com/godeps/gopi/internal/util"
 )
 
 const (
@@ -136,8 +137,9 @@ func normalizeUsage(w usageWire) core.Usage {
 }
 
 type streamChoice struct {
-	Delta   streamDelta `json:"delta"`
-	Message *message    `json:"message,omitempty"`
+	FinishReason string      `json:"finish_reason"`
+	Delta        streamDelta `json:"delta"`
+	Message      *message    `json:"message,omitempty"`
 }
 
 type streamDelta struct {
@@ -342,8 +344,17 @@ func StreamChatCompletion(
 		}
 		defer httpResp.Body.Close()
 
+		if strings.Contains(httpResp.Header.Get("Content-Type"), "application/json") {
+			msg, err := decodeCompletion(httpResp.Body)
+			if err != nil {
+				yield(core.StreamEvent{}, err)
+				return
+			}
+			yield(core.StreamEvent{Type: core.StreamEventTypeDone, Final: &msg}, nil)
+			return
+		}
 		var usage core.Usage
-
+		terminal := false
 		acc := newStreamAccumulator()
 
 		for data, parseErr := range util.ParseDataStream(httpResp.Body) {
@@ -356,6 +367,7 @@ func StreamChatCompletion(
 				continue
 			}
 			if bytes.Equal(payloadLine, []byte("[DONE]")) {
+				terminal = true
 				break
 			}
 			decodeData := data
@@ -375,6 +387,13 @@ func StreamChatCompletion(
 			}
 
 			sc := chunk.Choices[0]
+			if sc.FinishReason != "" {
+				terminal = true
+				if sc.FinishReason == "length" && len(acc.message().ToolCalls) > 0 && llm.IsSingleAttempt(ctx) {
+					yield(core.StreamEvent{}, errors.New("incomplete tool call"))
+					return
+				}
+			}
 			delta := sc.Delta.domain()
 			acc.applyDelta(delta)
 			var msg *core.Message
@@ -399,6 +418,10 @@ func StreamChatCompletion(
 			}
 		}
 
+		if llm.IsSingleAttempt(ctx) && !terminal {
+			yield(core.StreamEvent{}, errors.New("model stream ended without terminal event"))
+			return
+		}
 		msg := acc.message()
 		msg.Usage = usage
 		yield(core.StreamEvent{Type: core.StreamEventTypeDone, Final: &msg}, nil)
@@ -436,4 +459,48 @@ func (m message) domain() (core.Message, error) {
 		out.ToolCalls = append(out.ToolCalls, domainToolCall(call))
 	}
 	return out, nil
+}
+
+// Complete executes a non-streaming request using the same provider-neutral
+// normalization as the streaming client.
+func Complete(ctx context.Context, hc *http.Client, cfg core.ModelConfig, req *Request) (core.Message, error) {
+	req.Stream = false
+	req.StreamOptions = nil
+	body, err := llm.MarshalRequest(req, cfg)
+	if err != nil {
+		return core.Message{}, err
+	}
+	resp, err := llm.Post(ctx, hc, "LLM", chatCompletionsURL(cfg.BaseURL), body, chatHeaders(cfg.APIKey, false))
+	if err != nil {
+		return core.Message{}, err
+	}
+	defer resp.Body.Close()
+	return decodeCompletion(resp.Body)
+}
+
+func decodeCompletion(r io.Reader) (core.Message, error) {
+	var v struct {
+		Choices []struct {
+			Message      message `json:"message"`
+			FinishReason string  `json:"finish_reason"`
+		} `json:"choices"`
+		Usage *usageWire `json:"usage"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r, 32<<20)).Decode(&v); err != nil {
+		return core.Message{}, err
+	}
+	if len(v.Choices) == 0 {
+		return core.Message{}, errors.New("empty model choices")
+	}
+	m, err := v.Choices[0].Message.domain()
+	if err != nil {
+		return core.Message{}, err
+	}
+	if v.Choices[0].FinishReason == "length" && len(m.ToolCalls) > 0 {
+		return core.Message{}, errors.New("incomplete tool call")
+	}
+	if v.Usage != nil {
+		m.Usage = normalizeUsage(*v.Usage)
+	}
+	return m, nil
 }

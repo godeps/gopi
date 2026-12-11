@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/pulseaiclub/phi/ext/go/pxb"
-	"github.com/pulseaiclub/phi/internal/extension"
-	"github.com/pulseaiclub/phi/internal/extension/core"
+	"github.com/godeps/gopi/internal/extension"
+	"github.com/godeps/gopi/internal/extension/core"
 )
 
 const modelExtSrc = `package main

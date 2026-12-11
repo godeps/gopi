@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/util"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/util"
 )
 
 var benchSink int

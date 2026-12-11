@@ -8,10 +8,10 @@ import (
 
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components/app"
-	"github.com/pulseaiclub/phi/internal/project"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
-	"github.com/pulseaiclub/phi/internal/tui/editor"
+	"github.com/godeps/gopi/internal/components/app"
+	"github.com/godeps/gopi/internal/project"
+	"github.com/godeps/gopi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/tui/editor"
 )
 
 // runTUI starts the interactive terminal UI (default entrypoint).

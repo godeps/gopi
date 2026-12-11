@@ -13,8 +13,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/job"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/job"
 )
 
 func newMgr(t *testing.T, runner job.Runner, root string, opts ...job.Option) *job.Manager {

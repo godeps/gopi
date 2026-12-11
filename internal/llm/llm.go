@@ -4,7 +4,7 @@ import (
 	"context"
 	"iter"
 
-	"github.com/pulseaiclub/phi/internal/core"
+	"github.com/godeps/gopi/internal/core"
 )
 
 // CompactRequest is one summarization call: the prompt plus the output cap

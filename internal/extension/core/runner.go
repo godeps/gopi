@@ -9,15 +9,15 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/extension/loader"
-	"github.com/pulseaiclub/phi/internal/extension/transport"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/extension/loader"
+	"github.com/godeps/gopi/internal/extension/transport"
 
 	ext "github.com/pulseaiclub/phi/ext/go"
 	"github.com/pulseaiclub/phi/ext/go/pxb"
-	"github.com/pulseaiclub/phi/internal/debuglog"
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
-	"github.com/pulseaiclub/phi/internal/util"
+	"github.com/godeps/gopi/internal/debuglog"
+	"github.com/godeps/gopi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/util"
 )
 
 const maxContextBytes = 4 * 1024

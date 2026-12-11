@@ -3,7 +3,7 @@ package composer
 import (
 	"strings"
 
-	"github.com/pulseaiclub/phi/internal/components/mention"
+	"github.com/godeps/gopi/internal/components/mention"
 )
 
 // questionShortcutItems lists `?` help rows. promptRecall adds the Up/Down

@@ -5,11 +5,11 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/pulseaiclub/phi/internal/debuglog"
-	"github.com/pulseaiclub/phi/internal/extension/core"
-	"github.com/pulseaiclub/phi/internal/extension/loader"
-	"github.com/pulseaiclub/phi/internal/extension/transport"
-	"github.com/pulseaiclub/phi/internal/extension/transport/stdio"
+	"github.com/godeps/gopi/internal/debuglog"
+	"github.com/godeps/gopi/internal/extension/core"
+	"github.com/godeps/gopi/internal/extension/loader"
+	"github.com/godeps/gopi/internal/extension/transport"
+	"github.com/godeps/gopi/internal/extension/transport/stdio"
 )
 
 // Load discovers PXB extensions and spawns each subprocess.

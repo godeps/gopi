@@ -13,10 +13,10 @@ import (
 
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/chrome"
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/project"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/chrome"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/project"
 )
 
 // newTestEditor builds an editor over a fake home, so paths in the chrome stay

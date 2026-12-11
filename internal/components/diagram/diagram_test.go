@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/components"
+	"github.com/godeps/gopi/internal/components"
 )
 
 const flow = "flowchart TD\n  A[Agent] --> B[Executor] --> C{Done?}\n  C -.->|no| A\n"

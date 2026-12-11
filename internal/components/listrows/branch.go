@@ -1,9 +1,9 @@
 package listrows
 
 import (
-	"github.com/pulseaiclub/phi/internal/components/chrome"
-	"github.com/pulseaiclub/phi/internal/components/listpicker"
-	"github.com/pulseaiclub/phi/internal/util/gitx"
+	"github.com/godeps/gopi/internal/components/chrome"
+	"github.com/godeps/gopi/internal/components/listpicker"
+	"github.com/godeps/gopi/internal/util/gitx"
 )
 
 // Cap the name column: one unusually long ref must not push every commit

@@ -15,13 +15,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/agent"
-	domain "github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/job"
-	"github.com/pulseaiclub/phi/internal/mcp"
-	"github.com/pulseaiclub/phi/internal/project"
-	"github.com/pulseaiclub/phi/internal/session"
-	"github.com/pulseaiclub/phi/internal/tools"
+	"github.com/godeps/gopi/internal/agent"
+	domain "github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/job"
+	"github.com/godeps/gopi/internal/mcp"
+	"github.com/godeps/gopi/internal/project"
+	"github.com/godeps/gopi/internal/session"
+	"github.com/godeps/gopi/internal/tools"
 )
 
 func TestRunLoopTimeoutCancelsLLMRequest(t *testing.T) {

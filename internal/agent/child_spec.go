@@ -1,9 +1,9 @@
 package agent
 
 import (
-	"github.com/pulseaiclub/phi/internal/job"
-	"github.com/pulseaiclub/phi/internal/tools"
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/job"
+	"github.com/godeps/gopi/internal/tools"
+	"github.com/godeps/gopi/internal/tools/tooldef"
 )
 
 // ChildSpec is the capability profile for a sub-agent role.

@@ -8,10 +8,10 @@ import (
 
 	cli "github.com/pulseaiclub/pli"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/app"
-	"github.com/pulseaiclub/phi/internal/project"
-	"github.com/pulseaiclub/phi/internal/tui/configui"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/app"
+	"github.com/godeps/gopi/internal/project"
+	"github.com/godeps/gopi/internal/tui/configui"
 )
 
 var configCommand = cli.Command{

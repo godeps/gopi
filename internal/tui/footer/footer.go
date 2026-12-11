@@ -8,7 +8,7 @@ import (
 
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
+	"github.com/godeps/gopi/internal/components"
 )
 
 // FooterChrome only owns drawing configuration. Runtime status is assembled by

@@ -8,8 +8,8 @@ import (
 
 	ext "github.com/pulseaiclub/phi/ext/go"
 
-	"github.com/pulseaiclub/phi/internal/extension/loader"
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/extension/loader"
+	"github.com/godeps/gopi/internal/tools/tooldef"
 )
 
 // benchRunner builds a runner with n active fibers, each holding one tool_call

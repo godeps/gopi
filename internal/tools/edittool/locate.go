@@ -8,8 +8,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pulseaiclub/phi/internal/tools/edittool/sloppy"
-	"github.com/pulseaiclub/phi/internal/util"
+	"github.com/godeps/gopi/internal/tools/edittool/sloppy"
+	"github.com/godeps/gopi/internal/util"
 )
 
 // locate anchors one operation's pattern in the file. It walks the matching

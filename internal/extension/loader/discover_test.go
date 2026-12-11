@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/extension/loader"
+	"github.com/godeps/gopi/internal/extension/loader"
 )
 
 func TestDiscoverManifest(t *testing.T) {

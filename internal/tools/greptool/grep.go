@@ -15,10 +15,10 @@ import (
 	"sync"
 	"unicode/utf8"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/project"
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
-	"github.com/pulseaiclub/phi/internal/util"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/project"
+	"github.com/godeps/gopi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/util"
 )
 
 var (

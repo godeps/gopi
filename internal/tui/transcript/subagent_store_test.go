@@ -5,10 +5,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/components/status"
-	"github.com/pulseaiclub/phi/internal/job"
-	"github.com/pulseaiclub/phi/internal/tools/agenttool"
-	"github.com/pulseaiclub/phi/internal/tui/transcript"
+	"github.com/godeps/gopi/internal/components/status"
+	"github.com/godeps/gopi/internal/job"
+	"github.com/godeps/gopi/internal/tools/agenttool"
+	"github.com/godeps/gopi/internal/tui/transcript"
 )
 
 func TestSubagentStoreProgressAndResult(t *testing.T) {

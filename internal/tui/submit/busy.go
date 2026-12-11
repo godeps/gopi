@@ -3,8 +3,8 @@ package submit
 import (
 	"sync/atomic"
 
-	"github.com/pulseaiclub/phi/internal/tui/controller"
-	"github.com/pulseaiclub/phi/internal/tui/transcript"
+	"github.com/godeps/gopi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/tui/transcript"
 )
 
 // Busy is the run-state cell shared by the submitter (writer) and the composer

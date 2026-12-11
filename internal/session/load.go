@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/util"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/util"
 )
 
 // SessionMeta is a lightweight listing row for persisted sessions.

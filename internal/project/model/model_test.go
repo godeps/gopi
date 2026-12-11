@@ -11,12 +11,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/llm/anthropic"
-	llmclient "github.com/pulseaiclub/phi/internal/llm/client"
-	"github.com/pulseaiclub/phi/internal/llm/gemini"
-	"github.com/pulseaiclub/phi/internal/llm/openai"
-	"github.com/pulseaiclub/phi/internal/llm/openai/responses"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/llm/anthropic"
+	llmclient "github.com/godeps/gopi/internal/llm/client"
+	"github.com/godeps/gopi/internal/llm/gemini"
+	"github.com/godeps/gopi/internal/llm/openai"
+	"github.com/godeps/gopi/internal/llm/openai/responses"
 )
 
 func TestLookupGPTPresets(t *testing.T) {

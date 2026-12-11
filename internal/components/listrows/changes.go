@@ -5,9 +5,9 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/pulseaiclub/phi/internal/components/chrome"
-	"github.com/pulseaiclub/phi/internal/components/listpicker"
-	"github.com/pulseaiclub/phi/internal/util/gitx"
+	"github.com/godeps/gopi/internal/components/chrome"
+	"github.com/godeps/gopi/internal/components/listpicker"
+	"github.com/godeps/gopi/internal/util/gitx"
 )
 
 // ChangeConfig returns chrome copy for the changed-files picker.

@@ -6,9 +6,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/job"
-	"github.com/pulseaiclub/phi/internal/session"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/job"
+	"github.com/godeps/gopi/internal/session"
+	"github.com/godeps/gopi/internal/tui/controller"
 )
 
 func TestBusOnWakeOnceUntilDrain(t *testing.T) {

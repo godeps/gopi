@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/components/tree"
+	"github.com/godeps/gopi/internal/components/tree"
 )
 
 func TestPrefixForSiblings(t *testing.T) {

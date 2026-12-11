@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/shots"
+	"github.com/godeps/gopi/internal/shots"
 )
 
 func TestShotItems(t *testing.T) {

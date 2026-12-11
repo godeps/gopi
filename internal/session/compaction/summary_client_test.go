@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/llm/client"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/llm/client"
 )
 
 // compactRespBody renders a finished non-streaming answer carrying text for

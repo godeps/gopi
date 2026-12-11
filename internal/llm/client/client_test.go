@@ -12,10 +12,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/llm"
-	"github.com/pulseaiclub/phi/internal/llm/anthropic"
-	"github.com/pulseaiclub/phi/internal/llm/openai"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/llm"
+	"github.com/godeps/gopi/internal/llm/anthropic"
+	"github.com/godeps/gopi/internal/llm/openai"
 )
 
 func TestClientStreamAnthropicEndToEnd(t *testing.T) {

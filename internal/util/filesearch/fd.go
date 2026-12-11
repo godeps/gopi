@@ -14,7 +14,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/pulseaiclub/phi/internal/project"
+	"github.com/godeps/gopi/internal/project"
 )
 
 var (

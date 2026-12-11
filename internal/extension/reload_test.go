@@ -11,9 +11,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/extension"
+	"github.com/godeps/gopi/internal/extension"
 
-	"github.com/pulseaiclub/phi/internal/extension/core"
+	"github.com/godeps/gopi/internal/extension/core"
 )
 
 // These tests build and run real PXB extension subprocesses, so they exercise

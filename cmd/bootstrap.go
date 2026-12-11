@@ -7,8 +7,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/project"
-	"github.com/pulseaiclub/phi/internal/toolmanager"
+	"github.com/godeps/gopi/internal/project"
+	"github.com/godeps/gopi/internal/toolmanager"
 )
 
 const bootstrapDownloadTimeout = 5 * time.Minute

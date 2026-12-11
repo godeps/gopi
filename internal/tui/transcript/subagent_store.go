@@ -3,10 +3,10 @@ package transcript
 import (
 	"sync"
 
-	"github.com/pulseaiclub/phi/internal/components/block"
-	"github.com/pulseaiclub/phi/internal/job"
-	"github.com/pulseaiclub/phi/internal/session"
-	"github.com/pulseaiclub/phi/internal/tools/agenttool"
+	"github.com/godeps/gopi/internal/components/block"
+	"github.com/godeps/gopi/internal/job"
+	"github.com/godeps/gopi/internal/session"
+	"github.com/godeps/gopi/internal/tools/agenttool"
 )
 
 // SubagentStore holds UI-only nested tool trees for agent_* rows.

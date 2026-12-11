@@ -3,9 +3,9 @@ package listrows
 import (
 	"strings"
 
-	"github.com/pulseaiclub/phi/internal/components/chrome"
-	"github.com/pulseaiclub/phi/internal/components/listpicker"
-	"github.com/pulseaiclub/phi/internal/shots"
+	"github.com/godeps/gopi/internal/components/chrome"
+	"github.com/godeps/gopi/internal/components/listpicker"
+	"github.com/godeps/gopi/internal/shots"
 )
 
 // ShotConfig returns chrome copy for the shots picker.

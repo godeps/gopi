@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/util/gitx"
+	"github.com/godeps/gopi/internal/util/gitx"
 )
 
 // HomePath abbreviates the home directory without folding the remaining path.

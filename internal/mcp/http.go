@@ -13,7 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/util"
+	"github.com/godeps/gopi/internal/util"
 )
 
 const (

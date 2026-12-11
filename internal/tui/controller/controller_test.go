@@ -19,16 +19,16 @@ import (
 	"github.com/stretchr/testify/require"
 
 	ext "github.com/pulseaiclub/phi/ext/go"
-	"github.com/pulseaiclub/phi/internal/agent"
-	"github.com/pulseaiclub/phi/internal/components/toast"
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/extension/loader"
-	"github.com/pulseaiclub/phi/internal/project"
-	"github.com/pulseaiclub/phi/internal/session"
+	"github.com/godeps/gopi/internal/agent"
+	"github.com/godeps/gopi/internal/components/toast"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/extension/loader"
+	"github.com/godeps/gopi/internal/project"
+	"github.com/godeps/gopi/internal/session"
 
-	"github.com/pulseaiclub/phi/internal/extension"
+	"github.com/godeps/gopi/internal/extension"
 
-	"github.com/pulseaiclub/phi/internal/job"
+	"github.com/godeps/gopi/internal/job"
 )
 
 func TestNewController_ReadyEngine(t *testing.T) {

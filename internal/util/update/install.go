@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/util/archive"
-	"github.com/pulseaiclub/phi/internal/util/githubrelease"
-	"github.com/pulseaiclub/phi/internal/util/platform"
+	"github.com/godeps/gopi/internal/util/archive"
+	"github.com/godeps/gopi/internal/util/githubrelease"
+	"github.com/godeps/gopi/internal/util/platform"
 )
 
 // InstallOptions configures Install.

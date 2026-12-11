@@ -7,8 +7,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/session"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/session"
 )
 
 func TestEstimateMessageTokens(t *testing.T) {

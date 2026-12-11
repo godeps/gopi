@@ -3,10 +3,10 @@ package block
 import (
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/rendercache"
-	"github.com/pulseaiclub/phi/internal/components/text"
-	"github.com/pulseaiclub/phi/internal/session"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/rendercache"
+	"github.com/godeps/gopi/internal/components/text"
+	"github.com/godeps/gopi/internal/session"
 )
 
 // AssistantBlock renders assistant Markdown (GFM) with themed typography,

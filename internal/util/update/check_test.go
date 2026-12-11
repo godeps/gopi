@@ -9,7 +9,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/util/update"
+	"github.com/godeps/gopi/internal/util/update"
 )
 
 func TestCheckUsesCacheWhenAvailable(t *testing.T) {

@@ -11,9 +11,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/mcp"
-	"github.com/pulseaiclub/phi/internal/tools/readtool"
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/mcp"
+	"github.com/godeps/gopi/internal/tools/readtool"
+	"github.com/godeps/gopi/internal/tools/tooldef"
 )
 
 func newFakeMCPPool(t *testing.T) *mcp.Pool {

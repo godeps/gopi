@@ -12,9 +12,9 @@ import (
 
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/mention"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/mention"
+	"github.com/godeps/gopi/internal/tui/controller"
 )
 
 // fakeBashPredictor records the text each prediction was asked about and

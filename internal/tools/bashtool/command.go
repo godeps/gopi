@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/project"
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/project"
+	"github.com/godeps/gopi/internal/tools/tooldef"
 )
 
 // shellWaitDelay is how long Cmd.Wait waits after Cancel for the process tree

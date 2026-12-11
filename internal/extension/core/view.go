@@ -5,7 +5,7 @@ import (
 
 	ext "github.com/pulseaiclub/phi/ext/go"
 
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/tools/tooldef"
 )
 
 // model is an immutable snapshot of everything the host derives from the

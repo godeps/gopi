@@ -9,11 +9,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/llm"
-	"github.com/pulseaiclub/phi/internal/session"
-	"github.com/pulseaiclub/phi/internal/session/compaction"
-	"github.com/pulseaiclub/phi/internal/skills"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/llm"
+	"github.com/godeps/gopi/internal/session"
+	"github.com/godeps/gopi/internal/session/compaction"
+	"github.com/godeps/gopi/internal/skills"
 )
 
 // Engine drives the agent loop: stream → tools → stream…

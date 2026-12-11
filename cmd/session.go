@@ -6,8 +6,8 @@ import (
 
 	cli "github.com/pulseaiclub/pli"
 
-	"github.com/pulseaiclub/phi/internal/project"
-	"github.com/pulseaiclub/phi/internal/session"
+	"github.com/godeps/gopi/internal/project"
+	"github.com/godeps/gopi/internal/session"
 )
 
 var (

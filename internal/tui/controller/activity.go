@@ -3,7 +3,7 @@ package controller
 import (
 	"fmt"
 
-	"github.com/pulseaiclub/phi/internal/session"
+	"github.com/godeps/gopi/internal/session"
 )
 
 // Activity mirrors session status for the composer status slot (driven by the stream pipeline).

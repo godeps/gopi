@@ -5,13 +5,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/chrome"
-	"github.com/pulseaiclub/phi/internal/components/palette"
-	"github.com/pulseaiclub/phi/internal/components/toast"
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/debuglog"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/chrome"
+	"github.com/godeps/gopi/internal/components/palette"
+	"github.com/godeps/gopi/internal/components/toast"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/debuglog"
+	"github.com/godeps/gopi/internal/tui/controller"
 )
 
 // SettingsCommands owns settings-* palette commands (model, theme, agents).

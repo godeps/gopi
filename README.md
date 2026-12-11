@@ -1,3 +1,5 @@
+> **GoPi SDK** — this is the private Go-native durable harness derivative of Phi. See [GoPi documentation](README.gopi.md). The upstream CLI documentation follows.
+
 <p align="center">
   <img src="assets/pixel-text-PHI.png" alt="phi" width="220" style="image-rendering: pixelated; image-rendering: crisp-edges;">
 </p>

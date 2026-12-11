@@ -5,9 +5,9 @@ import (
 
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/syntax"
-	"github.com/pulseaiclub/phi/internal/util/diffreview"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/syntax"
+	"github.com/godeps/gopi/internal/util/diffreview"
 )
 
 // Styles is the diff color set, after the grammar Zed's diff view established:

@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/util/githubrelease"
+	"github.com/godeps/gopi/internal/util/githubrelease"
 )
 
 // Repo is the GitHub repository that publishes phi releases.

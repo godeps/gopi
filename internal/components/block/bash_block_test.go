@@ -7,8 +7,8 @@ import (
 	"github.com/pulseaiclub/xui"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/status"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/status"
 )
 
 func TestBashBlockRendersOutput(t *testing.T) {

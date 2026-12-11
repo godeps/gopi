@@ -3,11 +3,11 @@ package controller
 import (
 	"fmt"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/extension"
-	extensioncore "github.com/pulseaiclub/phi/internal/extension/core"
-	"github.com/pulseaiclub/phi/internal/project"
-	"github.com/pulseaiclub/phi/internal/project/model"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/extension"
+	extensioncore "github.com/godeps/gopi/internal/extension/core"
+	"github.com/godeps/gopi/internal/project"
+	"github.com/godeps/gopi/internal/project/model"
 )
 
 // extensionModelConfig converts an extension-registered model into a runtime
