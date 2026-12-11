@@ -57,3 +57,26 @@ extension interception/UI integration, comprehensive TS reference cases,
 commercial-provider recall/compaction quality, real invoice verification,
 broader distributed fault injection and Hobby deployment remain separate
 gates. The optional QuickJS adapter is not a mandatory Go runtime dependency.
+
+
+## Final candidate evidence
+
+- PR #6 merged as ddf1cf1344a2cfed4e7b8c6613e53eb2982b8e69;
+  v1.0.0-rc.1 points at that commit.
+- Manual CI [48728267165](https://github.com/godeps/gopi/actions/runs/48728267165)
+  completed successfully, testing code commit 50c26c5d8087a3460c92492980f736cc8d81c7ab.
+  Linux full tests/Race/build/example, native macOS and Windows public SDK
+  tests/build, and upstream comparison/QuickJS all passed.
+- Candidate long-run SQLite fixture completed 1,000/1,000 turns with
+  2,000 messages, 76.48 s test duration. No live-model quality claim.
+- Hobby main e65dfb36d68c5d0ccf448d4e3c93748c77a50ce4 was checked in a
+  detached worktree with a test-only GoPi source replacement. Three runtime
+  test packages, targeted Host migration/checkpoint/accepted-turn regressions
+  and the assistant binary build passed. No production database, running
+  instance, or Hobby dependency pin was changed.
+
+Native platform acceptance is now verified for the public SDK scope.
+The previous remaining-gate text is superseded only for that scope.
+The legacy TUI/full extension UI and comprehensive upstream reference
+cases, real model recall and provider billing, broader distributed fault
+tests, and actual Hobby controlled rollout/live acceptance remain open.
