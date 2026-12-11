@@ -3,8 +3,8 @@ package codeview
 import (
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/syntax"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/syntax"
 )
 
 // Styles is the file viewer's color set: the surface to retune when the source

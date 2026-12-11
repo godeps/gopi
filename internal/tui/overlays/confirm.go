@@ -5,9 +5,9 @@ import (
 
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/chrome"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/chrome"
+	"github.com/godeps/gopi/internal/tui/controller"
 )
 
 type confirmAskState struct {

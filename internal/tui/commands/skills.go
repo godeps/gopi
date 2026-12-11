@@ -3,11 +3,11 @@ package commands
 import (
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/components/listpicker"
-	"github.com/pulseaiclub/phi/internal/components/listrows"
-	"github.com/pulseaiclub/phi/internal/components/toast"
-	"github.com/pulseaiclub/phi/internal/skills"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/components/listpicker"
+	"github.com/godeps/gopi/internal/components/listrows"
+	"github.com/godeps/gopi/internal/components/toast"
+	"github.com/godeps/gopi/internal/skills"
+	"github.com/godeps/gopi/internal/tui/controller"
 )
 
 // skillComposer attaches skills and opens the skills picker.

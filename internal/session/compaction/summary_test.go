@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/llm"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/llm"
 )
 
 // captureCompactor records the prompts and caps handed to the LLM so tests can

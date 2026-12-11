@@ -3,11 +3,11 @@ package composer
 import (
 	"context"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/chat"
-	"github.com/pulseaiclub/phi/internal/components/palette"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
-	imgutil "github.com/pulseaiclub/phi/internal/util/image"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/chat"
+	"github.com/godeps/gopi/internal/components/palette"
+	"github.com/godeps/gopi/internal/tui/controller"
+	imgutil "github.com/godeps/gopi/internal/util/image"
 )
 
 // Input is the composer surface Submitter (and its BashRunner) use.

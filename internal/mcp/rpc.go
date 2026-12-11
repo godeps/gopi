@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/pulseaiclub/phi/internal/util"
+	"github.com/godeps/gopi/internal/util"
 )
 
 // jsonRPCError is the JSON-RPC 2.0 error object.

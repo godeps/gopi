@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/pulseaiclub/phi/internal/components"
+	"github.com/godeps/gopi/internal/components"
 )
 
 func TestThinkingCacheTracksBodyChanges(t *testing.T) {

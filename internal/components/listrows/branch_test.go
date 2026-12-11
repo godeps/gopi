@@ -6,9 +6,9 @@ import (
 	"github.com/pulseaiclub/xui"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/listpicker"
-	"github.com/pulseaiclub/phi/internal/util/gitx"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/listpicker"
+	"github.com/godeps/gopi/internal/util/gitx"
 )
 
 func TestBranchItemsAnchorsCurrentThenRecentThenLocalThenRemote(t *testing.T) {

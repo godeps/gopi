@@ -6,10 +6,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/project"
-	"github.com/pulseaiclub/phi/internal/project/model"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/project"
+	"github.com/godeps/gopi/internal/project/model"
 )
 
 // Field keys are stable ids: the cursor, the list editor, and tests all address

@@ -3,7 +3,7 @@ package openai
 import (
 	"strings"
 
-	"github.com/pulseaiclub/phi/internal/core"
+	"github.com/godeps/gopi/internal/core"
 )
 
 type streamAccumulator struct {

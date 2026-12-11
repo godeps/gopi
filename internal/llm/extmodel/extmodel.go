@@ -11,8 +11,8 @@ import (
 	"strings"
 
 	"github.com/pulseaiclub/phi/ext/go/pxb"
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/llm"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/llm"
 )
 
 // StreamFunc starts one extension model stream. The host binds

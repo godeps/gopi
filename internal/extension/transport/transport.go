@@ -10,7 +10,7 @@ import (
 
 	ext "github.com/pulseaiclub/phi/ext/go"
 	"github.com/pulseaiclub/phi/ext/go/pxb"
-	"github.com/pulseaiclub/phi/internal/extension/loader"
+	"github.com/godeps/gopi/internal/extension/loader"
 )
 
 // PXB names the default carrier in phi.yaml: a PXB subprocess over stdio.

@@ -7,7 +7,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/pulseaiclub/phi/internal/tools/edittool/sloppy"
+	"github.com/godeps/gopi/internal/tools/edittool/sloppy"
 )
 
 // Pattern markers the matching layer still sees. The "│" divider is not among

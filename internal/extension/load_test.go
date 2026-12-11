@@ -5,16 +5,16 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/pulseaiclub/phi/internal/extension/core"
-	"github.com/pulseaiclub/phi/internal/extension/loader"
-	"github.com/pulseaiclub/phi/internal/extension/transport/stdio"
+	"github.com/godeps/gopi/internal/extension/core"
+	"github.com/godeps/gopi/internal/extension/loader"
+	"github.com/godeps/gopi/internal/extension/transport/stdio"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	ext "github.com/pulseaiclub/phi/ext/go"
 	"github.com/pulseaiclub/phi/ext/go/pxb"
-	"github.com/pulseaiclub/phi/internal/extension"
+	"github.com/godeps/gopi/internal/extension"
 )
 
 func TestLoadAndPreToolBlock(t *testing.T) {

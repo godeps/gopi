@@ -6,9 +6,9 @@ import (
 	"github.com/pulseaiclub/xui"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/block"
-	"github.com/pulseaiclub/phi/internal/components/status"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/block"
+	"github.com/godeps/gopi/internal/components/status"
 )
 
 // collapsible is one block with a disclosure title — the row the transcript pane

@@ -3,7 +3,7 @@ package session
 import (
 	"encoding/json"
 
-	"github.com/pulseaiclub/phi/internal/core"
+	"github.com/godeps/gopi/internal/core"
 )
 
 // sessionMessageWire is the stable on-disk message shape, owned by this

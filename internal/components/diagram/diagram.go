@@ -9,7 +9,7 @@ import (
 	"github.com/pulseaiclub/termaidgo"
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
+	"github.com/godeps/gopi/internal/components"
 )
 
 // Supported lists the Mermaid diagram types the renderer draws, in the order

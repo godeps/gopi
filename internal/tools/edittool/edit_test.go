@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/tools/edittool/sloppy"
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/tools/edittool/sloppy"
+	"github.com/godeps/gopi/internal/tools/tooldef"
 )
 
 func toolContext(t *testing.T) (context.Context, string) {

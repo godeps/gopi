@@ -5,10 +5,10 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/components/toast"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
-	"github.com/pulseaiclub/phi/internal/tui/pathutil"
-	"github.com/pulseaiclub/phi/internal/util/gitx"
+	"github.com/godeps/gopi/internal/components/toast"
+	"github.com/godeps/gopi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/tui/pathutil"
+	"github.com/godeps/gopi/internal/util/gitx"
 )
 
 // branchComposer is the composer surface the branch picker drives.

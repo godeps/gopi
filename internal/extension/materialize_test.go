@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/util/platform"
+	"github.com/godeps/gopi/internal/util/platform"
 )
 
 // sampleMain is a minimal, buildable PXB extension entry point. It imports the

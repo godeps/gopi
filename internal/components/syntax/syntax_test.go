@@ -8,7 +8,7 @@ import (
 	"github.com/pulseaiclub/xui"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/pulseaiclub/phi/internal/components"
+	"github.com/godeps/gopi/internal/components"
 )
 
 func TestThemeStylesMapsTokenClassesOntoThemeRoles(t *testing.T) {

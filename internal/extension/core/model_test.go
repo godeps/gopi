@@ -10,9 +10,9 @@ import (
 
 	ext "github.com/pulseaiclub/phi/ext/go"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/extension/loader"
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/extension/loader"
+	"github.com/godeps/gopi/internal/tools/tooldef"
 )
 
 // handBuiltFiber returns a fiber whose API is populated by hand.

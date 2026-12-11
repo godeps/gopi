@@ -6,10 +6,10 @@ import (
 
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/chrome"
-	"github.com/pulseaiclub/phi/internal/components/layout"
-	"github.com/pulseaiclub/phi/internal/components/text"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/chrome"
+	"github.com/godeps/gopi/internal/components/layout"
+	"github.com/godeps/gopi/internal/components/text"
 )
 
 // ToastKind selects border/icon colors for a toast.

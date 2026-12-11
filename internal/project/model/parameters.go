@@ -5,10 +5,10 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/llm/anthropic"
-	llmclient "github.com/pulseaiclub/phi/internal/llm/client"
-	"github.com/pulseaiclub/phi/internal/llm/openai"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/llm/anthropic"
+	llmclient "github.com/godeps/gopi/internal/llm/client"
+	"github.com/godeps/gopi/internal/llm/openai"
 )
 
 type chatParameters struct {

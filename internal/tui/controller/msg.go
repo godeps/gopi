@@ -4,10 +4,10 @@ import (
 	"time"
 
 	ext "github.com/pulseaiclub/phi/ext/go"
-	"github.com/pulseaiclub/phi/internal/components/toast"
-	"github.com/pulseaiclub/phi/internal/extension/core"
-	"github.com/pulseaiclub/phi/internal/job"
-	"github.com/pulseaiclub/phi/internal/session"
+	"github.com/godeps/gopi/internal/components/toast"
+	"github.com/godeps/gopi/internal/extension/core"
+	"github.com/godeps/gopi/internal/job"
+	"github.com/godeps/gopi/internal/session"
 )
 
 // Msg is a UI-thread message. Producers send; Editor.Update applies.

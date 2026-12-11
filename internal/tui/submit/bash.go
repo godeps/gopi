@@ -8,13 +8,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/components/toast"
-	"github.com/pulseaiclub/phi/internal/session"
-	"github.com/pulseaiclub/phi/internal/tools/bashtool"
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
-	"github.com/pulseaiclub/phi/internal/tui/composer"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
-	"github.com/pulseaiclub/phi/internal/tui/transcript"
+	"github.com/godeps/gopi/internal/components/toast"
+	"github.com/godeps/gopi/internal/session"
+	"github.com/godeps/gopi/internal/tools/bashtool"
+	"github.com/godeps/gopi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/tui/composer"
+	"github.com/godeps/gopi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/tui/transcript"
 )
 
 // BashRunner runs user "!cmd" shells locally (not via the agent).

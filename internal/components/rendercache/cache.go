@@ -5,7 +5,7 @@ package rendercache
 import (
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
+	"github.com/godeps/gopi/internal/components"
 )
 
 // Cache retains only the latest content and layout. Its zero value is ready to use.

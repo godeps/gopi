@@ -6,8 +6,20 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/pulseaiclub/phi/internal/util"
+	"github.com/godeps/gopi/internal/util"
 )
+
+type singleAttemptKey struct{}
+
+// SingleAttempt disables the CLI's automatic transport retries. Durable callers
+// own retry and reconciliation policy; an ambiguous POST must not be repeated.
+func SingleAttempt(ctx context.Context) context.Context {
+	return context.WithValue(ctx, singleAttemptKey{}, true)
+}
+func IsSingleAttempt(ctx context.Context) bool {
+	b, _ := ctx.Value(singleAttemptKey{}).(bool)
+	return b
+}
 
 // Post issues a retry-wrapped JSON POST and validates the response status.
 // Content-Type: application/json is always set; extra carries provider
@@ -33,7 +45,12 @@ func Post(
 		}
 	}
 
-	resp, err := util.DoWithRetry(client, req)
+	var resp *http.Response
+	if IsSingleAttempt(ctx) {
+		resp, err = client.Do(req)
+	} else {
+		resp, err = util.DoWithRetry(client, req)
+	}
 	if err != nil {
 		return nil, err
 	}

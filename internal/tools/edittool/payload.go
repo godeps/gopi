@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pulseaiclub/phi/internal/tools/edittool/sloppy"
+	"github.com/godeps/gopi/internal/tools/edittool/sloppy"
 )
 
 // applySections applies a parsed payload to the files read through read, keyed

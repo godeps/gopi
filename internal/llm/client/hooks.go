@@ -3,12 +3,12 @@ package client
 import (
 	"context"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/llm"
-	"github.com/pulseaiclub/phi/internal/llm/anthropic"
-	"github.com/pulseaiclub/phi/internal/llm/gemini"
-	"github.com/pulseaiclub/phi/internal/llm/openai"
-	"github.com/pulseaiclub/phi/internal/llm/openai/responses"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/llm"
+	"github.com/godeps/gopi/internal/llm/anthropic"
+	"github.com/godeps/gopi/internal/llm/gemini"
+	"github.com/godeps/gopi/internal/llm/openai"
+	"github.com/godeps/gopi/internal/llm/openai/responses"
 )
 
 // Hooks holds optional per-provider request interceptors. Only the field

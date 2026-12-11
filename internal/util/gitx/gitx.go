@@ -16,7 +16,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pulseaiclub/phi/internal/util"
+	"github.com/godeps/gopi/internal/util"
 )
 
 const (

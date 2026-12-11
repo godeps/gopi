@@ -3,7 +3,7 @@ package splash
 import (
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
+	"github.com/godeps/gopi/internal/components"
 )
 
 // ansi16 holds the xterm value of palette indices 0-15. Themes that stay on

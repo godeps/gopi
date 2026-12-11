@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/tools/edittool/sloppy"
+	"github.com/godeps/gopi/internal/tools/edittool/sloppy"
 )
 
 // applyOne runs a single-file payload against content.

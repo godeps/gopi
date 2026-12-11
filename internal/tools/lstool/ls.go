@@ -9,9 +9,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/mcp"
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/mcp"
+	"github.com/godeps/gopi/internal/tools/tooldef"
 )
 
 const (

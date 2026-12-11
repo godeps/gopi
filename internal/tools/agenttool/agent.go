@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/job"
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
-	"github.com/pulseaiclub/phi/internal/util"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/job"
+	"github.com/godeps/gopi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/util"
 )
 
 const agentLaunchGuidance = `Launch a specialized sub-agent. Pick a role:

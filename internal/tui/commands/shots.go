@@ -3,11 +3,11 @@ package commands
 import (
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/components/listpicker"
-	"github.com/pulseaiclub/phi/internal/components/listrows"
-	"github.com/pulseaiclub/phi/internal/components/toast"
-	"github.com/pulseaiclub/phi/internal/shots"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/components/listpicker"
+	"github.com/godeps/gopi/internal/components/listrows"
+	"github.com/godeps/gopi/internal/components/toast"
+	"github.com/godeps/gopi/internal/shots"
+	"github.com/godeps/gopi/internal/tui/controller"
 )
 
 // shotComposer opens the shots picker and edits the current draft.

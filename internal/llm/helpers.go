@@ -3,7 +3,7 @@ package llm
 import (
 	"encoding/json"
 
-	"github.com/pulseaiclub/phi/internal/core"
+	"github.com/godeps/gopi/internal/core"
 )
 
 // MarshalToolParams encodes tool parameters for provider wire formats. empty
@@ -14,6 +14,9 @@ import (
 func MarshalToolParams(params *core.FunctionParameters, empty string) json.RawMessage {
 	if params == nil {
 		return json.RawMessage(empty)
+	}
+	if len(params.Raw) > 0 && json.Valid(params.Raw) {
+		return params.Raw
 	}
 	raw, err := json.Marshal(struct {
 		Type       string      `json:"type"`

@@ -5,10 +5,10 @@ import (
 
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/ask"
-	"github.com/pulseaiclub/phi/internal/components/chrome"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/ask"
+	"github.com/godeps/gopi/internal/components/chrome"
+	"github.com/godeps/gopi/internal/tui/controller"
 )
 
 // errorChoice pairs a dialog row with what committing it means. Keeping the

@@ -8,11 +8,11 @@ import (
 	"github.com/pulseaiclub/xui"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/block"
-	"github.com/pulseaiclub/phi/internal/components/status"
-	"github.com/pulseaiclub/phi/internal/session"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/block"
+	"github.com/godeps/gopi/internal/components/status"
+	"github.com/godeps/gopi/internal/session"
+	"github.com/godeps/gopi/internal/tui/controller"
 )
 
 // longMsgLines is tall enough to need more than one of the paneTestRows-tall

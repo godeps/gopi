@@ -5,8 +5,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/pulseaiclub/phi/internal/job"
-	"github.com/pulseaiclub/phi/internal/session"
+	"github.com/godeps/gopi/internal/job"
+	"github.com/godeps/gopi/internal/session"
 )
 
 // RedrawRelay lets cmd construct a Bus before the Editor exists.

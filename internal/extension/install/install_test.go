@@ -17,8 +17,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/extension/loader"
-	"github.com/pulseaiclub/phi/internal/util/githubrelease"
+	"github.com/godeps/gopi/internal/extension/loader"
+	"github.com/godeps/gopi/internal/util/githubrelease"
 )
 
 func TestInstallClonesWhenReleaseUnavailable(t *testing.T) {

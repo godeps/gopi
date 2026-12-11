@@ -7,8 +7,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	llmclient "github.com/pulseaiclub/phi/internal/llm/client"
+	"github.com/godeps/gopi/internal/core"
+	llmclient "github.com/godeps/gopi/internal/llm/client"
 )
 
 // Preset holds model defaults, request hooks and an optional gateway alias pattern.

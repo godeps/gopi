@@ -10,8 +10,8 @@ import (
 
 	cli "github.com/pulseaiclub/pli"
 
-	"github.com/pulseaiclub/phi/internal/extension/install"
-	"github.com/pulseaiclub/phi/internal/project"
+	"github.com/godeps/gopi/internal/extension/install"
+	"github.com/godeps/gopi/internal/project"
 )
 
 var (

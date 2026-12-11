@@ -9,9 +9,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/mcp"
-	"github.com/pulseaiclub/phi/internal/tools"
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/mcp"
+	"github.com/godeps/gopi/internal/tools"
+	"github.com/godeps/gopi/internal/tools/tooldef"
 )
 
 // Wiring test: the pool handed to DefaultTools must actually reach the tool

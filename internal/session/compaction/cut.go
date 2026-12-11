@@ -1,8 +1,8 @@
 package compaction
 
 import (
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/session"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/session"
 )
 
 // CutPointResult identifies where to cut the session history: the index of

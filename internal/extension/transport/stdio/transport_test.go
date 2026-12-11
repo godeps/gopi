@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/pulseaiclub/phi/ext/go/pxb"
-	"github.com/pulseaiclub/phi/internal/extension/loader"
+	"github.com/godeps/gopi/internal/extension/loader"
 )
 
 // testSink adapts optional function fields to the HostSink the host installs.

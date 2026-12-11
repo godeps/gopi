@@ -5,12 +5,12 @@ import (
 
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/chrome"
-	"github.com/pulseaiclub/phi/internal/components/rendercache"
-	"github.com/pulseaiclub/phi/internal/components/status"
-	"github.com/pulseaiclub/phi/internal/components/text"
-	"github.com/pulseaiclub/phi/internal/components/tree"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/chrome"
+	"github.com/godeps/gopi/internal/components/rendercache"
+	"github.com/godeps/gopi/internal/components/status"
+	"github.com/godeps/gopi/internal/components/text"
+	"github.com/godeps/gopi/internal/components/tree"
 )
 
 // ChildTool is one nested tool row under an AgentBlock (sub-agent tree).

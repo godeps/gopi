@@ -7,11 +7,11 @@ import (
 
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/layout"
-	"github.com/pulseaiclub/phi/internal/components/text"
-	"github.com/pulseaiclub/phi/internal/debuglog"
-	imgutil "github.com/pulseaiclub/phi/internal/util/image"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/layout"
+	"github.com/godeps/gopi/internal/components/text"
+	"github.com/godeps/gopi/internal/debuglog"
+	imgutil "github.com/godeps/gopi/internal/util/image"
 )
 
 // ChatInput is a composer: rounded border, edge labels, multiline editor.

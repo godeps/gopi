@@ -8,10 +8,10 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/llm"
-	"github.com/pulseaiclub/phi/internal/session"
-	"github.com/pulseaiclub/phi/internal/util"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/llm"
+	"github.com/godeps/gopi/internal/session"
+	"github.com/godeps/gopi/internal/util"
 )
 
 // CompactionPreparation holds everything Compact needs: the entries to

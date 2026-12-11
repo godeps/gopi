@@ -13,8 +13,8 @@ import (
 
 	cli "github.com/pulseaiclub/pli"
 
-	"github.com/pulseaiclub/phi/internal/mcp"
-	"github.com/pulseaiclub/phi/internal/project"
+	"github.com/godeps/gopi/internal/mcp"
+	"github.com/godeps/gopi/internal/project"
 )
 
 var (

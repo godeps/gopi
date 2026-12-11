@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pulseaiclub/phi/internal/util/gitx"
+	"github.com/godeps/gopi/internal/util/gitx"
 )
 
 // LoadChange bypasses command-line spec normalization: status paths may name

@@ -12,12 +12,12 @@ import (
 
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/codeview"
-	"github.com/pulseaiclub/phi/internal/components/diffview"
-	"github.com/pulseaiclub/phi/internal/components/listpicker"
-	"github.com/pulseaiclub/phi/internal/util/diffreview"
-	"github.com/pulseaiclub/phi/internal/util/gitx"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/codeview"
+	"github.com/godeps/gopi/internal/components/diffview"
+	"github.com/godeps/gopi/internal/components/listpicker"
+	"github.com/godeps/gopi/internal/util/diffreview"
+	"github.com/godeps/gopi/internal/util/gitx"
 )
 
 // Diff is a full-screen git diff review overlay.

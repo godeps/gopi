@@ -6,8 +6,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/session"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/session"
 )
 
 // seedSession writes n user/assistant turns of growing size, each assistant

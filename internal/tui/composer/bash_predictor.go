@@ -7,7 +7,7 @@ import (
 
 	"github.com/pulseaiclub/sev"
 
-	"github.com/pulseaiclub/phi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/tui/controller"
 )
 
 // SevBashPredictor completes "!" text using command specs and dynamic arguments.

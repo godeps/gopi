@@ -16,7 +16,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/util/githubrelease"
+	"github.com/godeps/gopi/internal/util/githubrelease"
 )
 
 // managedPlugin seeds a phi-managed extension dir: phi.yaml, exec binary, and

@@ -9,9 +9,9 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/pulseaiclub/phi/internal/extension/loader"
+	"github.com/godeps/gopi/internal/extension/loader"
 
-	"github.com/pulseaiclub/phi/internal/util/githubrelease"
+	"github.com/godeps/gopi/internal/util/githubrelease"
 )
 
 // platformArchiveName returns the GoReleaser-style asset name for a project:

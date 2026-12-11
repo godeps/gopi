@@ -4,8 +4,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/pulseaiclub/phi/internal/components/mention"
-	"github.com/pulseaiclub/phi/internal/components/palette"
+	"github.com/godeps/gopi/internal/components/mention"
+	"github.com/godeps/gopi/internal/components/palette"
 )
 
 // Command is one registered slash and/or palette entry.

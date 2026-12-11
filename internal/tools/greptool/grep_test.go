@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/tools/tooldef"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

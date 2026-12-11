@@ -9,8 +9,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/mcp"
-	"github.com/pulseaiclub/phi/internal/tools/lstool"
+	"github.com/godeps/gopi/internal/mcp"
+	"github.com/godeps/gopi/internal/tools/lstool"
 )
 
 // newFakeMCPPool serves one MCP server with a single `echo` tool over

@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	ext "github.com/pulseaiclub/phi/ext/go"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/tui/controller"
 )
 
 func TestEditorAppliesAndClearsProgress(t *testing.T) {

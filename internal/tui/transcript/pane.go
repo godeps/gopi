@@ -6,16 +6,16 @@ import (
 
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/block"
-	"github.com/pulseaiclub/phi/internal/components/splash"
-	"github.com/pulseaiclub/phi/internal/components/status"
-	"github.com/pulseaiclub/phi/internal/components/toast"
-	msglist "github.com/pulseaiclub/phi/internal/components/transcript"
-	"github.com/pulseaiclub/phi/internal/job"
-	"github.com/pulseaiclub/phi/internal/session"
-	"github.com/pulseaiclub/phi/internal/tools/agenttool"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/block"
+	"github.com/godeps/gopi/internal/components/splash"
+	"github.com/godeps/gopi/internal/components/status"
+	"github.com/godeps/gopi/internal/components/toast"
+	msglist "github.com/godeps/gopi/internal/components/transcript"
+	"github.com/godeps/gopi/internal/job"
+	"github.com/godeps/gopi/internal/session"
+	"github.com/godeps/gopi/internal/tools/agenttool"
+	"github.com/godeps/gopi/internal/tui/controller"
 )
 
 // textSel tracks drag selection over the transcript.

@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/pulseaiclub/phi/internal/util/githubrelease"
-	"github.com/pulseaiclub/phi/internal/util/update"
+	"github.com/godeps/gopi/internal/util/githubrelease"
+	"github.com/godeps/gopi/internal/util/update"
 )
 
 // UpdateOptions configures Update.

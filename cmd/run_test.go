@@ -9,7 +9,7 @@ import (
 
 	cli "github.com/pulseaiclub/pli"
 
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/tools/tooldef"
 )
 
 func TestRunOptionsFromFlags(t *testing.T) {

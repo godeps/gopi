@@ -6,10 +6,10 @@ import (
 
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/chrome"
-	"github.com/pulseaiclub/phi/internal/components/codeview"
-	"github.com/pulseaiclub/phi/internal/components/diagram"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/chrome"
+	"github.com/godeps/gopi/internal/components/codeview"
+	"github.com/godeps/gopi/internal/components/diagram"
 )
 
 // Diagram is a full-screen drawing of one Mermaid source. It draws at the

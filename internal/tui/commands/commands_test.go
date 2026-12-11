@@ -4,14 +4,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pulseaiclub/phi/internal/debuglog"
+	"github.com/godeps/gopi/internal/debuglog"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/components/chrome"
-	"github.com/pulseaiclub/phi/internal/components/palette"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/components/chrome"
+	"github.com/godeps/gopi/internal/components/palette"
+	"github.com/godeps/gopi/internal/tui/controller"
 )
 
 func TestThemeCommand_Submenu(t *testing.T) {

@@ -6,8 +6,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/extension/install"
-	"github.com/pulseaiclub/phi/internal/extension/loader"
+	"github.com/godeps/gopi/internal/extension/install"
+	"github.com/godeps/gopi/internal/extension/loader"
 )
 
 func TestPluginListAligned(t *testing.T) {

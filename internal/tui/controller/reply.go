@@ -1,6 +1,6 @@
 package controller
 
-import "github.com/pulseaiclub/phi/internal/core"
+import "github.com/godeps/gopi/internal/core"
 
 // ExtConfirmReply is the user's response for an extension Confirm dialog.
 type ExtConfirmReply struct {

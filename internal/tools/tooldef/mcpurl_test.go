@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/urls"
+	"github.com/godeps/gopi/internal/urls"
 )
 
 func TestParseMCPTarget(t *testing.T) {

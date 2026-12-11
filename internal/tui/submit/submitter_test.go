@@ -5,13 +5,13 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/chat"
-	"github.com/pulseaiclub/phi/internal/components/status"
-	"github.com/pulseaiclub/phi/internal/tui/commands"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
-	"github.com/pulseaiclub/phi/internal/tui/transcript"
-	imgutil "github.com/pulseaiclub/phi/internal/util/image"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/chat"
+	"github.com/godeps/gopi/internal/components/status"
+	"github.com/godeps/gopi/internal/tui/commands"
+	"github.com/godeps/gopi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/tui/transcript"
+	imgutil "github.com/godeps/gopi/internal/util/image"
 )
 
 type stubComposer struct {

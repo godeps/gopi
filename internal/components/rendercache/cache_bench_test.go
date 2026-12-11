@@ -3,7 +3,7 @@ package rendercache
 import (
 	"testing"
 
-	"github.com/pulseaiclub/phi/internal/components"
+	"github.com/godeps/gopi/internal/components"
 )
 
 func BenchmarkCacheHit(b *testing.B) {

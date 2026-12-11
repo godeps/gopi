@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/mcp"
+	"github.com/godeps/gopi/internal/mcp"
 )
 
 func TestConfigLoadSave(t *testing.T) {

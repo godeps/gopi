@@ -11,9 +11,9 @@ import (
 
 	ext "github.com/pulseaiclub/phi/ext/go"
 	"github.com/pulseaiclub/phi/ext/go/pxb"
-	"github.com/pulseaiclub/phi/internal/extension/loader"
-	"github.com/pulseaiclub/phi/internal/extension/transport"
-	"github.com/pulseaiclub/phi/internal/extension/ui"
+	"github.com/godeps/gopi/internal/extension/loader"
+	"github.com/godeps/gopi/internal/extension/transport"
+	"github.com/godeps/gopi/internal/extension/ui"
 )
 
 // The runner drives an extension purely through Transport: with a fake

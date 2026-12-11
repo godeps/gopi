@@ -12,10 +12,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/core"
+	"github.com/godeps/gopi/internal/core"
 
-	llmclient "github.com/pulseaiclub/phi/internal/llm/client"
-	"github.com/pulseaiclub/phi/internal/session"
+	llmclient "github.com/godeps/gopi/internal/llm/client"
+	"github.com/godeps/gopi/internal/session"
 )
 
 func TestSessionPersistFlush(t *testing.T) {

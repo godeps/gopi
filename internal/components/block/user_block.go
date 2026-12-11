@@ -3,7 +3,7 @@ package block
 import (
 	"github.com/pulseaiclub/xui"
 
-	components "github.com/pulseaiclub/phi/internal/components"
+	components "github.com/godeps/gopi/internal/components"
 )
 
 // UserBlock renders a user prompt with success left rule + italic.

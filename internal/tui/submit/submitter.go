@@ -4,14 +4,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/components/chat"
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/session"
-	"github.com/pulseaiclub/phi/internal/tui/commands"
-	"github.com/pulseaiclub/phi/internal/tui/composer"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
-	"github.com/pulseaiclub/phi/internal/tui/transcript"
-	imgutil "github.com/pulseaiclub/phi/internal/util/image"
+	"github.com/godeps/gopi/internal/components/chat"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/session"
+	"github.com/godeps/gopi/internal/tui/commands"
+	"github.com/godeps/gopi/internal/tui/composer"
+	"github.com/godeps/gopi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/tui/transcript"
+	imgutil "github.com/godeps/gopi/internal/util/image"
 )
 
 // OverlayGuard is the overlay surface submit needs: whether session switching

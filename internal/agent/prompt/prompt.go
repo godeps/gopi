@@ -9,7 +9,7 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/pulseaiclub/phi/internal/skills"
+	"github.com/godeps/gopi/internal/skills"
 )
 
 var (

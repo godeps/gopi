@@ -3,10 +3,10 @@ package commands
 import (
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/components/toast"
-	"github.com/pulseaiclub/phi/internal/session"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
-	"github.com/pulseaiclub/phi/internal/tui/transcript"
+	"github.com/godeps/gopi/internal/components/toast"
+	"github.com/godeps/gopi/internal/session"
+	"github.com/godeps/gopi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/tui/transcript"
 )
 
 // sessionComposer is the composer surface session commands drive.

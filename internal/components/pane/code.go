@@ -14,11 +14,11 @@ import (
 
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/chat"
-	"github.com/pulseaiclub/phi/internal/components/chrome"
-	"github.com/pulseaiclub/phi/internal/components/codeview"
-	"github.com/pulseaiclub/phi/internal/util"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/chat"
+	"github.com/godeps/gopi/internal/components/chrome"
+	"github.com/godeps/gopi/internal/components/codeview"
+	"github.com/godeps/gopi/internal/util"
 )
 
 const (

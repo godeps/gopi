@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pulseaiclub/phi/internal/core"
+	"github.com/godeps/gopi/internal/core"
 )
 
 // Role is the speaker of a transcript message.

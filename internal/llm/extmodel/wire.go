@@ -3,8 +3,8 @@ package extmodel
 import (
 	"encoding/json"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/llm"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/llm"
 )
 
 // messageJSON is the extension-protocol representation of a domain message:

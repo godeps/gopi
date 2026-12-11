@@ -8,11 +8,11 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/pulseaiclub/phi/ext/go/pxb"
-	domain "github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/extension"
-	"github.com/pulseaiclub/phi/internal/extension/core"
+	domain "github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/extension"
+	"github.com/godeps/gopi/internal/extension/core"
 
-	"github.com/pulseaiclub/phi/internal/project"
+	"github.com/godeps/gopi/internal/project"
 )
 
 const resolveModelExtSrc = `package main

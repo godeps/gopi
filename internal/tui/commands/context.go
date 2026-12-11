@@ -3,8 +3,8 @@ package commands
 import (
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/components/toast"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/components/toast"
+	"github.com/godeps/gopi/internal/tui/controller"
 )
 
 // Context provides TUI services to command handlers.

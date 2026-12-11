@@ -6,8 +6,8 @@ import (
 	"iter"
 
 	"github.com/pulseaiclub/phi/ext/go/pxb"
-	"github.com/pulseaiclub/phi/internal/extension/core"
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/extension/core"
+	"github.com/godeps/gopi/internal/tools/tooldef"
 )
 
 // Extensions is the runner surface the engine loop consumes: extension tools

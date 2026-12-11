@@ -9,10 +9,10 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/pulseaiclub/phi/internal/project"
-	"github.com/pulseaiclub/phi/internal/util/archive"
-	"github.com/pulseaiclub/phi/internal/util/githubrelease"
-	platformutil "github.com/pulseaiclub/phi/internal/util/platform"
+	"github.com/godeps/gopi/internal/project"
+	"github.com/godeps/gopi/internal/util/archive"
+	"github.com/godeps/gopi/internal/util/githubrelease"
+	platformutil "github.com/godeps/gopi/internal/util/platform"
 )
 
 const compatibleReleaseLookback = 10

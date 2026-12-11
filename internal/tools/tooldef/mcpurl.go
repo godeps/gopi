@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pulseaiclub/phi/internal/mcp"
-	"github.com/pulseaiclub/phi/internal/urls"
+	"github.com/godeps/gopi/internal/mcp"
+	"github.com/godeps/gopi/internal/urls"
 )
 
 // MCPTarget is a parsed mcp:// URL.

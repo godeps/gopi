@@ -3,7 +3,7 @@ package job
 import (
 	"context"
 
-	"github.com/pulseaiclub/phi/internal/core"
+	"github.com/godeps/gopi/internal/core"
 )
 
 // RunEnv is the in-memory execution context a [Runner] sees for one job.

@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/tools/edittool/sloppy"
+	"github.com/godeps/gopi/internal/tools/edittool/sloppy"
 )
 
 // FuzzApply feeds adversarial payloads and file texts through parse and apply.

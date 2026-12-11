@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/extension/loader"
+	"github.com/godeps/gopi/internal/extension/loader"
 )
 
 // installMetaFile is the sidecar written into a phi-managed extension dir.

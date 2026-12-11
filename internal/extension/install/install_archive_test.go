@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/util/githubrelease"
+	"github.com/godeps/gopi/internal/util/githubrelease"
 )
 
 func TestPlatformArchiveName(t *testing.T) {

@@ -1,6 +1,6 @@
 package session
 
-import "github.com/pulseaiclub/phi/internal/core"
+import "github.com/godeps/gopi/internal/core"
 
 // ToolDetail resolves a friendly one-line display detail for a tool call's raw
 // JSON arguments, mirroring the live executor's DetailFromArgs. It returns ""

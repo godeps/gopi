@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/project"
+	"github.com/godeps/gopi/internal/project"
 )
 
 // testProject discovers a project under a temp HOME so tests never touch the

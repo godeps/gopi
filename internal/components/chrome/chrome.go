@@ -10,9 +10,9 @@ import (
 
 	"github.com/pulseaiclub/xui"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/layout"
-	"github.com/pulseaiclub/phi/internal/components/status"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/layout"
+	"github.com/godeps/gopi/internal/components/status"
 )
 
 // Status / expand glyphs.

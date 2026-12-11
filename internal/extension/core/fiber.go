@@ -7,9 +7,9 @@ import (
 	"sync"
 
 	ext "github.com/pulseaiclub/phi/ext/go"
-	"github.com/pulseaiclub/phi/internal/debuglog"
-	"github.com/pulseaiclub/phi/internal/extension/loader"
-	"github.com/pulseaiclub/phi/internal/extension/transport"
+	"github.com/godeps/gopi/internal/debuglog"
+	"github.com/godeps/gopi/internal/extension/loader"
+	"github.com/godeps/gopi/internal/extension/transport"
 )
 
 // FiberState represents the lifecycle state of an extension fiber.

@@ -7,10 +7,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/components/chat"
-	"github.com/pulseaiclub/phi/internal/components/mention"
-	"github.com/pulseaiclub/phi/internal/tui/controller"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/components/chat"
+	"github.com/godeps/gopi/internal/components/mention"
+	"github.com/godeps/gopi/internal/tui/controller"
 )
 
 const (

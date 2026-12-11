@@ -10,23 +10,23 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/pulseaiclub/phi/internal/extension"
-	"github.com/pulseaiclub/phi/internal/extension/loader"
+	"github.com/godeps/gopi/internal/extension"
+	"github.com/godeps/gopi/internal/extension/loader"
 
 	ext "github.com/pulseaiclub/phi/ext/go"
-	"github.com/pulseaiclub/phi/internal/agent"
-	"github.com/pulseaiclub/phi/internal/components/toast"
-	coretypes "github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/debuglog"
-	"github.com/pulseaiclub/phi/internal/extension/core"
-	"github.com/pulseaiclub/phi/internal/extension/ui"
-	"github.com/pulseaiclub/phi/internal/job"
+	"github.com/godeps/gopi/internal/agent"
+	"github.com/godeps/gopi/internal/components/toast"
+	coretypes "github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/debuglog"
+	"github.com/godeps/gopi/internal/extension/core"
+	"github.com/godeps/gopi/internal/extension/ui"
+	"github.com/godeps/gopi/internal/job"
 
-	"github.com/pulseaiclub/phi/internal/mcp"
-	"github.com/pulseaiclub/phi/internal/project"
-	"github.com/pulseaiclub/phi/internal/project/model"
-	"github.com/pulseaiclub/phi/internal/session"
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/mcp"
+	"github.com/godeps/gopi/internal/project"
+	"github.com/godeps/gopi/internal/project/model"
+	"github.com/godeps/gopi/internal/session"
+	"github.com/godeps/gopi/internal/tools/tooldef"
 )
 
 // ExtRunner is the controller's handle on the extension host: the management

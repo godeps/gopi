@@ -18,14 +18,14 @@ import (
 	"github.com/stretchr/testify/require"
 
 	ext "github.com/pulseaiclub/phi/ext/go"
-	"github.com/pulseaiclub/phi/internal/core"
-	extcore "github.com/pulseaiclub/phi/internal/extension/core"
-	"github.com/pulseaiclub/phi/internal/job"
-	"github.com/pulseaiclub/phi/internal/llm"
-	llmclient "github.com/pulseaiclub/phi/internal/llm/client"
-	"github.com/pulseaiclub/phi/internal/mcp"
-	"github.com/pulseaiclub/phi/internal/session"
-	"github.com/pulseaiclub/phi/internal/tools/tooldef"
+	"github.com/godeps/gopi/internal/core"
+	extcore "github.com/godeps/gopi/internal/extension/core"
+	"github.com/godeps/gopi/internal/job"
+	"github.com/godeps/gopi/internal/llm"
+	llmclient "github.com/godeps/gopi/internal/llm/client"
+	"github.com/godeps/gopi/internal/mcp"
+	"github.com/godeps/gopi/internal/session"
+	"github.com/godeps/gopi/internal/tools/tooldef"
 )
 
 // compactionSeed is one seeded turn's content, about 12k estimated tokens (4

@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/tools/edittool/sloppy"
-	"github.com/pulseaiclub/phi/internal/util"
+	"github.com/godeps/gopi/internal/tools/edittool/sloppy"
+	"github.com/godeps/gopi/internal/util"
 )
 
 // The parity suite runs the reference engine's apply fixtures (oh-my-pi

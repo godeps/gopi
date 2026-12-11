@@ -3,9 +3,9 @@ package agent
 import (
 	"errors"
 
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/extension"
-	"github.com/pulseaiclub/phi/internal/job"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/extension"
+	"github.com/godeps/gopi/internal/job"
 )
 
 // NewJobManager creates a process-level job manager whose runner drives child

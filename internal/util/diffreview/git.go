@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/pulseaiclub/phi/internal/util/gitx"
+	"github.com/godeps/gopi/internal/util/gitx"
 )
 
 // LabelForSpec is the overlay title suffix for a /diff argument list.

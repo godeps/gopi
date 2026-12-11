@@ -9,9 +9,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/components"
-	"github.com/pulseaiclub/phi/internal/core"
-	"github.com/pulseaiclub/phi/internal/job"
+	"github.com/godeps/gopi/internal/components"
+	"github.com/godeps/gopi/internal/core"
+	"github.com/godeps/gopi/internal/job"
 )
 
 // discoverInTempHome runs Discover("") with HOME redirected to a temp dir so

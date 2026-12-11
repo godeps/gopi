@@ -6,7 +6,7 @@ import (
 	"github.com/pulseaiclub/xui"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pulseaiclub/phi/internal/components"
+	"github.com/godeps/gopi/internal/components"
 )
 
 func keyUp() xui.KeyEvent   { return xui.KeyEvent{Code: xui.KeyUp, Press: true} }
