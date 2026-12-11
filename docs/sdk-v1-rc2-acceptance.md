@@ -49,3 +49,12 @@ provider invoice API.
 The full upstream suite, legacy TUI SQL persistence migration, actual
 provider charge/invoice matching, and broader model quality are not
 claimed complete.
+
+## Final CI and Hobby integration evidence
+
+- Manual CI run [48730971433](https://github.com/godeps/gopi/actions/runs/48730971433): all four jobs succeeded on candidate code c339faf, including native Linux/macOS/Windows and actual upstream Pi comparisons. The released rc.2 code is merged at ae8a8b4 (PR #8).
+- Hobby consumed the published module v1.0.0-rc.2 (no local module replacement). Initial scoped Host acceptance on e65dfb3 combined ordinary and isolated PostgreSQL runs: 328/342 distinct cases passed, 14 conditional skips, no unresolved failures; a documentation/version assertion was corrected and rerun. The final integration preserves WKim v0.1.4 and passes targeted Host runtime, checkpoint, realtime, architecture, driver/conformance and IM tests plus the web build.
+- Hobby [PR #182](https://github.com/saker-ai/hobby/pull/182) merged at 7f06552175e785d264c3aa6c9ad66b8bf806b9b1. Its clean main binary was deployed to the existing MyServer service, after a backup and checks for zero unfinished jobs and pending watches. Before/after counts match: 6 users, 550 turns, 550 jobs, 30 actions and 506 agent-step runs. Both health and readiness returned HTTP 204.
+- Real configured model, native WKProto smoke after deployment: 12/12 technical passes, 12/12 content assertions, 4/4 cases, 12/12 stable main IDs and history matches, 2/2 reconnects, 1/1 relogin. No HTTP send fallback or duplicate reply deliveries. End-to-end p50 18.316 s, p95 19.959 s. Input/output/cache receipts observed for all 12 turns (53,794 input; 1,178 output; 45,312 cached input). No actual invoice matching or compaction occurred in this particular smoke. Separate live-model compaction evidence is above.
+
+This closes the scoped Hobby deployment and live-chat gate for rc.2. It does not close the full upstream test-suite, legacy TUI SQL migration/full extension compatibility, actual provider invoice verification or broader live-model quality gates. The release remains v1.0.0-rc.2; no stable v1.0.0 tag has been asserted.
