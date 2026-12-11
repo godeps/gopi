@@ -116,3 +116,43 @@ func TestDurableSteering(t *testing.T) {
 		t.Fatal(a, err)
 	}
 }
+
+func TestRejectMismatchedIntentBeforeDispatch(t *testing.T) {
+	ctx := t.Context()
+	s, db, err := OpenSQLite(ctx, filepath.Join(t.TempDir(), "intent.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	calls := 0
+	opts := Options{Binding: "model", Execute: func(context.Context, ToolRef, gopi.ToolIntent) (gopi.ToolResult, error) {
+		calls++
+		return gopi.ToolResult{Content: "done"}, nil
+	}}
+	run, err := s.Open(ctx, "invalid", opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bad := toolStep(t)
+	bad.Tools[0].Args = json.RawMessage(`{"unexpected":true}`)
+	if _, err = run.Model(ctx, 0, json.RawMessage(`{}`), func(context.Context) (gopi.ModelStep, error) { return bad, nil }); !errors.Is(err, ErrChanged) {
+		t.Fatalf("mismatched intent accepted: %v", err)
+	}
+	var count int
+	if err = db.QueryRowContext(ctx, "SELECT count(*) FROM gopi_tools WHERE run_id='invalid'").Scan(&count); err != nil || count != 0 {
+		t.Fatalf("invalid intent committed: %d %v", count, err)
+	}
+	run, err = s.Open(ctx, "tamper", opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = run.Model(ctx, 0, json.RawMessage(`{}`), func(context.Context) (gopi.ModelStep, error) { return toolStep(t), nil }); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.ExecContext(ctx, "UPDATE gopi_tools SET intent=? WHERE run_id='tamper'", `{"Name":"save","Args":{"unexpected":true}}`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = run.Tool(ctx, 0, 0); !errors.Is(err, ErrChanged) || calls != 0 {
+		t.Fatalf("corrupted intent dispatched: %d %v", calls, err)
+	}
+}
