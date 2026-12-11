@@ -119,5 +119,9 @@ and build passed in a detached worktree; no deployment is claimed.
   two facts retained, five chat calls, one summary attempt.
 
 Full upstream suite/legacy SQL persistence parity, larger live-quality
-coverage, actual provider invoice verification and controlled Hobby rollout
-are not inferred from these scoped checks.
+coverage and actual provider invoice verification are not inferred from
+these scoped checks. Manual CI 48730971433 passed 4/4 jobs. Hobby PR #182
+(7f06552) consumes the released rc.2 module with WKim v0.1.4; controlled
+deployment, data preservation, readiness and real-model native smoke
+(12/12 technical and content, 4/4 cases, 2/2 reconnects, 1/1 relogin) passed.
+The scoped integration gate is closed; the overall v1.0 gate remains open.
