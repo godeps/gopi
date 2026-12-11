@@ -126,11 +126,11 @@ func (s *session) FindTool(ctx context.Context, name string) (*ToolDefinition, e
 	return nil, fmt.Errorf("tool %q not found on server %q", name, s.name)
 }
 
-func (s *session) CallTool(ctx context.Context, name string, args map[string]any) (string, error) {
+func (s *session) CallRaw(ctx context.Context, name string, args map[string]any) (json.RawMessage, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if err := s.initLocked(ctx); err != nil {
-		return "", err
+		return nil, err
 	}
 	if args == nil {
 		args = map[string]any{}
@@ -143,6 +143,14 @@ func (s *session) CallTool(ctx context.Context, name string, args map[string]any
 		if errors.Is(err, errResponseIDMismatch) || errors.Is(err, errTransportDesynchronized) {
 			s.resetLocked()
 		}
+		return nil, err
+	}
+	return raw, nil
+}
+
+func (s *session) CallTool(ctx context.Context, name string, args map[string]any) (string, error) {
+	raw, err := s.CallRaw(ctx, name, args)
+	if err != nil {
 		return "", err
 	}
 	return extractToolContent(raw), nil
@@ -160,5 +168,8 @@ func (s *session) Close() error {
 func cloneTools(in []ToolDefinition) []ToolDefinition {
 	out := make([]ToolDefinition, len(in))
 	copy(out, in)
+	for i := range out {
+		out[i].InputSchema = append(json.RawMessage(nil), out[i].InputSchema...)
+	}
 	return out
 }

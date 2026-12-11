@@ -139,3 +139,27 @@ func TestNoImplicitRedirectOrRetry(t *testing.T) {
 		t.Fatalf("unexpected calls %d", requests)
 	}
 }
+
+func TestDetailedReplayEventsAndUsage(t *testing.T) {
+	var observed []Event
+	requests := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests++
+		fmt.Fprint(w, `{"choices":[{"message":{"role":"assistant","content":"complete"},"finish_reason":"stop"}],"usage":{"prompt_tokens":10,"completion_tokens":2,"total_tokens":12}}`)
+	}))
+	defer server.Close()
+	runner, err := New(Config{Model: ModelConfig{Name: "fixture", BaseURL: server.URL}, OnEvent: func(e Event) { observed = append(observed, e) }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cp := newFixture()
+	for i := 0; i < 2; i++ {
+		result, err := runner.RunDetailed(t.Context(), Request{History: []Message{{Role: RoleUser, Content: "hello"}}}, cp)
+		if err != nil || result.Final == nil || result.Final.Content != "complete" || result.ModelSteps != 1 || len(result.Messages) != 1 || result.Usage.ReportedSteps != 1 || result.Usage.InputTokens != 10 {
+			t.Fatalf("result: %+v %v", result, err)
+		}
+	}
+	if requests != 1 || len(observed) != 6 || observed[1].Kind != ModelObserved || !observed[1].Attempted || observed[4].Attempted || observed[5].Kind != RunCompleted {
+		t.Fatalf("events=%+v requests=%d", observed, requests)
+	}
+}

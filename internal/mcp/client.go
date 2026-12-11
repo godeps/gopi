@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"strings"
 )
 
@@ -25,6 +26,27 @@ type Client interface {
 	FindTool(ctx context.Context, name string) (*ToolDefinition, error)
 	CallTool(ctx context.Context, name string, args map[string]any) (string, error)
 	Close() error
+}
+
+// RawClient exposes structured results without flattening server errors or
+// attachments into a string. The caller owns tool authorization.
+type RawClient interface {
+	Client
+	CallRaw(context.Context, string, map[string]any) (json.RawMessage, error)
+}
+
+func NewHTTPClient(name string, cfg ServerConfig, hc *http.Client) (RawClient, error) {
+	tr, err := newHTTPTransport(name, cfg)
+	if err != nil {
+		return nil, err
+	}
+	if hc != nil {
+		copy := *hc
+		copy.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+		tr.client = &copy
+		tr.sharedTransport = true
+	}
+	return newSession(name, tr), nil
 }
 
 // NewClient builds a Client for cfg. Supported transports: stdio (default), http.
