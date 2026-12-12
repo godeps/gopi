@@ -32,7 +32,12 @@ func responsesURL(baseURL string) string {
 // requestHeaders returns Responses API auth headers; a streaming request
 // additionally advertises SSE.
 func requestHeaders(apiKey string, stream bool) http.Header {
-	h := http.Header{"Authorization": {"Bearer " + apiKey}}
+	h := make(http.Header)
+	// Explicitly keyless endpoints expect no credential, not an invalid
+	// Bearer placeholder. Never retry a rejected authenticated request.
+	if apiKey != "" {
+		h.Set("Authorization", "Bearer "+apiKey)
+	}
 	if stream {
 		h.Set("Accept", util.ContentEventStream)
 	}

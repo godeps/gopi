@@ -16,6 +16,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
+- Omit the Authorization header for explicitly keyless OpenAI Chat Completions and Responses endpoints; retain configured credentials without fallback.
+
 ### Security
 
 <!-- Released section -->

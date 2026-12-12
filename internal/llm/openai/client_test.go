@@ -203,3 +203,13 @@ func TestMessageDomainContent(t *testing.T) {
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "message content is []interface {}, want string")
 }
+
+func TestExplicitKeylessHeaders(t *testing.T) {
+	for _, stream := range []bool{false, true} {
+		headers := chatHeaders("", stream)
+		assert.NotContains(t, headers, "Authorization")
+		assert.Equal(t, stream, headers.Get("Accept") == "text/event-stream")
+		headers = chatHeaders("configured-key", stream)
+		assert.Equal(t, "Bearer configured-key", headers.Get("Authorization"))
+	}
+}

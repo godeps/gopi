@@ -188,3 +188,13 @@ func TestCompactRequestIgnoresOtherIncompleteReasons(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, res.Truncated)
 }
+
+func TestExplicitKeylessHeaders(t *testing.T) {
+	for _, stream := range []bool{false, true} {
+		headers := requestHeaders("", stream)
+		assert.NotContains(t, headers, "Authorization")
+		assert.Equal(t, stream, headers.Get("Accept") == "text/event-stream")
+		headers = requestHeaders("configured-key", stream)
+		assert.Equal(t, "Bearer configured-key", headers.Get("Authorization"))
+	}
+}
