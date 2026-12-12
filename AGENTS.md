@@ -8,6 +8,35 @@ Lean, high-performance Go terminal coding-agent harness. Layout: [doc/project-la
 - Comments explain "why", not "what". English only — this repo was migrated off Chinese comments.
 - Error messages: actionable and specific. No vague "something went wrong".
 
+## Native SDK and downstream ownership
+
+GoPI is also a native embeddable Go Agent runtime. The original Phi CLI,
+TUI, extension, and workspace constraints below apply to their own paths;
+they do not grant CLI tools or local credentials to the embedded SDK.
+
+| Module | Owns |
+| --- | --- |
+| Root gopi, ai, agent, internal/llm | Explicit provider configuration, model protocol, ordered model/tool loop, native message parts, usage and terminal validation |
+| durable, conversation, task, scheduler | SQLite/PostgreSQL conversation state, immutable inputs, task leases, checkpoints, reconciliation, steering and committed receipts |
+| session | Explicit transcript/session operations and compaction |
+| cmd, internal/tui, extension, tools | CLI and TUI composition, explicitly enabled tools, extensions and user experience |
+| GoAgent (downstream) | Unified Agent/session interfaces, native GoPI adapter, bounded attachment preparation, optional autonomous goals and provider protocol adaptation |
+| Hobby and other product hosts (downstream) | Tenant identity, model admission, tool grants, approvals, billing, business transactions, memory and workflow scheduling |
+
+Dependency direction: product hosts -> GoAgent -> GoPI. GoPI must never
+import GoAgent or a product host. Fix reusable model protocol, native loop,
+or durable store defects here, with tests and a versioned release. Do not
+duplicate these implementations in GoAgent or Hobby.
+
+The embedded runtime receives explicit model configuration and host-owned
+Checkpoints. An independent host may use GoPI's native durable store.
+Applications with existing transaction-bound Checkpoints must retain one
+owner for each operation and effect. Reuse the native Message image fields,
+stable checkpoint format and tool intent validation. Do not implicitly read
+files by user-supplied path, load CLI credentials, or treat a model completion
+report as verified external execution. Do not move tenant policy into the
+provider-neutral runtime.
+
 ## Constraints
 
 - **No two-phase initialization.** Never create an object and then call mutating methods on it to finish initialization. Pass initial state to the constructor of the object that owns it, via arguments or options. A constructor must not configure an injected dependency through setters. Reserve setters for runtime changes.
